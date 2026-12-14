@@ -1281,7 +1281,7 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
   if (a === 'tour') { e.stopPropagation(); startTour(); } else if (a === 'tourNext') { e.stopPropagation(); tourGo(1); } else if (a === 'tourBack') { e.stopPropagation(); tourGo(-1); } else if (a === 'tourEnd') { e.stopPropagation(); tourEnd(false); } }, true);
 document.addEventListener('keydown', e => { if (tourI < 0) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); tourEnd(false); } else if (e.key === 'ArrowLeft') tourGo(1); else if (e.key === 'ArrowRight') tourGo(-1); }, true);
 addEventListener('resize', () => { if (tourI >= 0) tourShow(); });
-$('#welcomeGo').addEventListener('click', () => { if (!S.toured) setTimeout(startTour, 1800); });
+$('#welcomeGo').addEventListener('click', () => { if (!S.toured) setTimeout(startIntro, 1500); });
 
 // masculine / feminine: switch live, from the first visit form or the settings
 document.addEventListener('change', e => { const i = e.target; if (i.dataset && (i.dataset.w === 'gender' || i.dataset.s === 'gender')) { S.settings.gender = i.value; save(); regender(); sqGender(); if (i.dataset.s) render(); SND.pop(); } });
@@ -1964,6 +1964,74 @@ document.addEventListener('change', e => { if (e.target.id !== 'taskIn') return;
   if (r.cat && $('#taskCat')) $('#taskCat').value = r.cat; if (r.est && $('#taskEst') && !$('#taskEst').value) $('#taskEst').value = r.est;
   if (r.energy && $('#taskEnergy')) $('#taskEnergy').value = r.energy; buddy('curious', 'מילאתי את הפרטים כמו בפעם הקודמת. אפשר לשנות', 'think', true); });
 
+/* =====================================================================
+   12. first visit: sign-in window, short slides about everything, and a tip on the first visit to each screen
+   ===================================================================== */
+const GATE = 'luz-gate';
+window.luzGateDone = () => { localStorage.setItem(GATE, '1'); const g = $('#gate'); if (g && g.open) g.close(); if (!welcomed()) welcome(); };
+const _welcomeG = welcome;
+welcome = function () { if (welcomed()) return false;
+  if (window.SKVIR_FIREBASE && !localStorage.getItem(GATE)) { const g = $('#gate'); if (!g.open) g.showModal(); return true; }
+  return _welcomeG(); };
+$('#gate').addEventListener('cancel', e => { e.preventDefault(); window.luzGateDone(); });
+
+const INTRO = [
+  { p: 'wave', t: 'שלום, אני {סקווירי|סקוויר}! 🌰', x: 'אני {מלווה|מלווה} אותך בכל האתר: {מזכירה, מעודדת וחוגגת|מזכיר, מעודד וחוגג} איתך כל הצלחה. הנה סיבוב קצר על כל מה שיש כאן. אפשר לדלג בכל רגע ולחזור להסבר הזה מההגדרות.' },
+  { p: 'point', t: 'עכשיו ⏱️', x: 'המסך הכי חשוב: משימה אחת בלבד, בלי רעש. קשה להחליט? "{תבחרי|תבחר} בשבילי" ואני {בוחרת|בוחר}. יש טיימר עם רעשי רקע לריכוז, ו"סיימתי!" כשגמרת. וכשקשה: "הלכתי לאיבוד", "יום חלש", "רגע להירגע", "2 דקות תנועה" ו"אין לי כוח".' },
+  { p: 'thumb', t: 'היום ☀️', x: 'כל המשימות והאירועים של היום, לפי משמרת בוקר וערב. אפשר להוסיף שעה וכמה זמן זה ייקח, ואני {מסדרת|מסדר} לך לו"ז. יש גם שגרות קבועות, אתגר 21 יום, ו"אם… אז…" לרגעים שבהם קל להיתקע.' },
+  { p: 'stand-curious', t: 'השבוע והחודש 📅', x: 'מבט רחב על מה שמחכה. לחיצה על יום פותחת אותו, ואפשר להוסיף בו משימות ואירועים. בחודש יש גם אבני דרך לחלומות.' },
+  { p: 'heart', t: 'חלומות 🌱', x: 'מה שחשוב לך באמת. כל חלום מתחלק לצעדים קטנים וגדל כמו צמח. יש גם "איזו אני אהיה", משל הבמבוק ומעגל ההשפעה.' },
+  { p: 'stand-focused', t: 'תכנון בוקר 🌅', x: '5 דקות בבוקר: כמה אנרגיה יש לך, 3 הדברים של היום, איזה פינוק מחכה בסוף ולמה זה חשוב לך. אפשר גם להקליט בקול, ולשלוח את התכנית לחברה.' },
+  { p: 'think', t: 'סקירה וזיכרון 📝', x: 'בסקירה השבועית: יומן ההצלחות, שאלות לסוף השבוע, והשוואה בין כמה זמן חשבת שייקח לכמה שלקח. בזיכרון: איפה דברים נמצאים, ותזכורות עם תמונה או לפי אירוע, כדי שהראש לא יצטרך לזכור הכל.' },
+  { p: 'cheer', t: 'פינוקים, בלוטים והבית שלי 🏡', x: 'על כל משימה {שגמרת את מקבלת|שגמרת אתה מקבל} נקודות ובלוטים. כל 50 נקודות נפתחת מגירת ההפתעה עם פינוק {שבחרת|שבחרת}. בבלוטים {את קונה|אתה קונה} לי בגדים, רהיטים וחדרים חדשים בבית.' },
+  { p: 'stand-empathetic', t: 'אני {לומדת|לומד} {אותך|אותך} 💡', x: 'עם הזמן אני {רואה|רואה} כמה זמן משימות לוקחות באמת, באילו שעות הכי טוב לך ומה נדחה שוב ושוב, ו{מציעה|מציע} הצעות. {את מחליטה|אתה מחליט} אם לקבל. הכל אפשר לראות ולשנות בהגדרות.' },
+  { p: 'stand-proud', t: 'ההגדרות ⚙️', x: 'שם ומשמרות, מראה, צלילים והתראות, מוזיקה ומשפטי השראה, אילו מסכים יופיעו בתחתית, גיבוי, חשבון לסנכרון בין המחשב לטלפון, ושיתוף עם חברה בוואטסאפ או במייל.' },
+  { p: 'jump', t: '{מוכנה|מוכן}? 🎉', x: 'בפעם הראשונה {שתיכנסי|שתיכנס} לכל מסך, אסביר עליו בקצרה. אפשר גם לעשות עכשיו סיור מודרך על המסך עצמו. הצעד הראשון: להוסיף כמה משימות ב"היום", או לעשות תכנון בוקר.', last: true }
+];
+let inI = 0;
+function startIntro() { $$('dialog[open]').forEach(d => d.close()); inI = 0; introShow(); $('#intro').showModal(); }
+function introShow() { const s = INTRO[inI];
+  $('#inArt').innerHTML = sqMini(s.p, 'in-sq', 150); $('#inT').innerHTML = s.t; $('#inP').innerHTML = s.x;
+  $('#inDots').innerHTML = INTRO.map((_, i) => `<i class="${i === inI ? 'on' : ''}"></i>`).join('');
+  $('#inNext').textContent = s.last ? 'יאללה!' : 'הבא'; $('#inBack').style.visibility = inI ? '' : 'hidden';
+  $('#inTour').classList.toggle('hidden', !s.last); $('#inSkip').classList.toggle('hidden', !!s.last);
+  const c = $('#intro'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
+function introEnd(tour) { $('#intro').close(); S.toured = 1; save();
+  if (tour) return setTimeout(startTour, 300);
+  SND.tada(); burst(innerWidth / 2, innerHeight / 2, 50); buddy('proud', 'אני פה אם צריך 💛', 'wave'); scrTip(); }
+
+/* one short explanation the first time each screen is opened */
+const TIPS = {
+  now: ['point', 'זה המסך של "עכשיו"', '{בחרי|בחר} משימה אחת ו{התחילי|התחל} טיימר. כשקשה, הכפתורים למטה עוזרים: "הלכתי לאיבוד", "יום חלש", "רגע להירגע".'],
+  day: ['thumb', 'זה המסך של "היום"', '{כתבי|כתוב} משימה {ולחצי|ולחץ} Enter. אפשר להוסיף שעה וכמה זמן זה ייקח, ואני {בונה|בונה} מזה לו"ז. למטה: שגרות, אתגר 21 יום ו"אם… אז…".'],
+  week: ['stand-curious', 'זה המסך של "השבוע"', 'כל הימים של השבוע במבט אחד. לחיצה על יום פותחת אותו להוספת משימות ואירועים.'],
+  month: ['stand-curious', 'זה המסך של "החודש"', 'לוח החודש, ואבני הדרך: לאן כל חלום יגיע עד סוף החודש.'],
+  dreams: ['heart', 'כאן גרים החלומות', '{כתבי|כתוב} חלום {וחלקי|וחלק} אותו לצעדים קטנים. כל צעד מגדל את הצמח שלו 🌱'],
+  morning: ['stand-focused', 'תכנון בוקר, 5 דקות', '{סמני|סמן} כמה אנרגיה יש, {בחרי|בחר} 3 דברים להיום ופינוק לסוף, ו{לחצי|לחץ} "יאללה".'],
+  review: ['think', 'הסקירה השבועית', 'פעם בשבוע: מה הצליח, מה למדת, ואיך ההערכות שלך מול מה שקרה באמת.'],
+  treats: ['cheer', 'הפינוקים שלך', '{כתבי|כתוב} פינוקים {שאת אוהבת|שאתה אוהב}. כל 50 נקודות נפתחת מגירת ההפתעה ואחד מהם מחכה לך.'],
+  house: ['wave', 'ברוכים הבאים לבית שלי!', 'בבלוטים {שאספת|שאספת} אפשר לקנות לי בגדים, רהיטים וחדרים חדשים. מה שקנית אפשר ללבוש ולהחליף מתי שרוצים.'],
+  memory: ['think', 'הזיכרון שלך', '{רשמי|רשום} איפה דברים נמצאים, {והוסיפי|והוסף} תזכורות עם תמונה או לפי אירוע ("כשאני {יוצאת|יוצא} מהבית…").'],
+  settings: ['stand-proud', 'ההגדרות', 'כאן {משנה|משנה} שם, משמרות, מראה וצלילים, {מתחברת|מתחבר} לחשבון, ו{רואה|רואה} מה למדתי {עלייך|עליך}. ההסבר על האתר נמצא כאן תמיד.']
+};
+function scrTip() { const name = (location.hash || '#now').slice(1), T = TIPS[name], pg = $('#page');
+  if (!T || !S.toured || S.tipsOff || (S.tips || {})[name] || !pg || $('.scr-tip', pg) || $('#intro').open || $('#welcome').open || $('#gate').open) return;
+  const hd = $('.hdr', pg); (hd || pg).insertAdjacentHTML(hd ? 'afterend' : 'afterbegin', `<div class="scr-tip" data-tip="${name}">${sqMini(T[0], '', 74)}<div><b>${T[1]}</b><p>${T[2]}</p>
+    <div class="btns"><button class="btn small fill" data-act="tipOk">הבנתי</button><button class="btn small ghost" data-act="tipsOff">בלי הסברים</button></div></div></div>`); }
+const _renderTip = render; render = function () { _renderTip(); scrTip(); };
+
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
+  if (a === 'gateSkip') { e.stopPropagation(); window.luzGateDone(); }
+  else if (a === 'intro') { e.stopPropagation(); startIntro(); }
+  else if (a === 'inNext') { e.stopPropagation(); if (INTRO[inI].last) introEnd(false); else { inI++; SND.tick(); introShow(); } }
+  else if (a === 'inBack') { e.stopPropagation(); if (inI) { inI--; SND.tick(); introShow(); } }
+  else if (a === 'inEnd') { e.stopPropagation(); introEnd(false); }
+  else if (a === 'inTour') { e.stopPropagation(); introEnd(true); }
+  else if (a === 'tipOk' || a === 'tipsOff') { e.stopPropagation(); const t = el.closest('.scr-tip'); S.tips = S.tips || {}; S.tips[t.dataset.tip] = 1; if (a === 'tipsOff') S.tipsOff = 1; save(); SND.pop();
+    t.classList.add('out'); setTimeout(() => t.remove(), 300); if (a === 'tipsOff') toast('בסדר, בלי הסברים. אפשר להחזיר אותם בהגדרות'); }
+  else if (a === 'tipsReset') { e.stopPropagation(); S.tips = {}; S.tipsOff = 0; save(); SND.pop(); toast('ההסברים יחזרו בכל מסך'); scrTip(); } }, true);
+$('#intro').addEventListener('cancel', e => { e.preventDefault(); introEnd(false); });
+$('#intro').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') $('#inNext').click(); else if (e.key === 'ArrowRight') $('#inBack').click(); });
 applyLook(); setInterval(() => { applyLook(); if ((location.hash || '#now') === '#now' && $('#hoursLeft')) R.now(); }, 60 * 1000);
 idle(); render();
 if (document.fonts) document.fonts.ready.then(movePill);

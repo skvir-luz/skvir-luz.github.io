@@ -17,24 +17,27 @@ const errText = e => HEB[e && e.code] || 'משהו השתבש. {נסי|נסה} �
 
 let A = null, user = null, lastSync = 0, state = 'off', msg = '', pushT = 0, busy = false;
 
-function render() { const box = $('#accBox'); if (!box) return; box.dataset.r = 1;
-  if (!CFG) { box.innerHTML = '<p class="note">הכניסה לחשבון עוד לא מחוברת באתר הזה.</p>'; return; }
-  if (state === 'loading') { box.innerHTML = '<p class="note">רגע, בודקים...</p>'; return; }
-  if (user) { box.innerHTML = `<div class="acc-me">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : '<span class="acc-av">👤</span>'}
+function render() { document.querySelectorAll('#accBox, #gateAcc').forEach(b => { b.dataset.r = 1; b.innerHTML = view(); }); }
+function view() {
+  if (!CFG) return '<p class="note">הכניסה לחשבון עוד לא מחוברת באתר הזה.</p>';
+  if (state === 'loading') return '<p class="note">רגע, בודקים...</p>';
+  if (user) { return `<div class="acc-me">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : '<span class="acc-av">👤</span>'}
       <div><b>${esc(user.displayName || user.email)}</b><span class="note">${esc(user.email || '')}</span></div></div>
       <p class="acc-st">${state === 'err' ? '⚠️ ' + esc(msg) : busy ? '⏳ שומר...' : `☁️ הכל שמור בחשבון ${lastSync ? '· ' + when(lastSync) : ''}`}</p>
       <p class="note">{את יכולה|אתה יכול} להיכנס מכל מחשב או טלפון ולראות את אותו לו"ז.</p>
-      <button class="btn small ghost" data-acc="out">יציאה מהחשבון</button>`; return; }
-  box.innerHTML = `<p class="note">אפשר להשתמש בלי להיכנס, ואז הכל נשמר רק במכשיר הזה. עם חשבון: גיבוי אוטומטי, ואותו לו"ז במחשב ובטלפון.</p>
+      <button class="btn small ghost" data-acc="out">יציאה מהחשבון</button>`; }
+  return `<p class="note acc-intro">אפשר להשתמש בלי להיכנס, ואז הכל נשמר רק במכשיר הזה. עם חשבון: גיבוי אוטומטי, ואותו לו"ז במחשב ובטלפון.</p>
     <button class="btn fill acc-g" data-acc="google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>
     <div class="acc-or"><span>או עם מייל</span></div>
     <form class="acc-form" data-acc-form>
-      <input class="line" type="email" id="accMail" placeholder="מייל" autocomplete="email" dir="ltr" required>
-      <input class="line" type="password" id="accPass" placeholder="סיסמה (לפחות 6 תווים)" autocomplete="current-password" dir="ltr" required>
+      <input type="email" class="line acc-mail" placeholder="מייל" autocomplete="email" dir="ltr" required>
+      <input type="password" class="line acc-pass" placeholder="סיסמה (לפחות 6 תווים)" autocomplete="current-password" dir="ltr" required>
       <div class="btns"><button class="btn soft" type="submit" data-acc="in">כניסה</button><button class="btn ghost" type="button" data-acc="up">הרשמה</button><button class="btn ghost small" type="button" data-acc="reset">שכחתי סיסמה</button></div>
     </form>${msg ? `<p class="acc-msg">${esc(msg)}</p>` : ''}`; }
 
 function say(t) { msg = t; render(); }
+// signed in from the first-visit window: close it and go on to getting to know each other
+function gateDone() { const g = $('#gate'); if (user && g && g.open && window.luzGateDone) window.luzGateDone(); }
 
 /* the dialog when both this device and the account already have data */
 function choose(remote) { return new Promise(res => {
@@ -73,24 +76,24 @@ async function start() {
   const fa = app.initializeApp(CFG), au = auth.getAuth(fa); au.languageCode = 'he';
   A = { au, auth, db: fs.getFirestore(fa), doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc };
   auth.getRedirectResult(au).catch(e => say(errText(e)));
-  auth.onAuthStateChanged(au, u => { user = u; msg = ''; if (u) settle(); else { state = 'off'; render(); } });
+  auth.onAuthStateChanged(au, u => { user = u; msg = ''; if (u) settle().finally(gateDone); else { state = 'off'; render(); } });
   // coming back to the tab: take newer data from another device
   document.addEventListener('visibilitychange', async () => { if (document.hidden || !user || localStorage.getItem(OWNER) !== user.uid) return;
     try { const r = await pull(), m = local(); if (r && (r.updated || 0) > ((m && m.updated) || 0) + 1000) apply(r); } catch (e) {} });
 }
 
 document.addEventListener('click', async e => { const b = e.target.closest('[data-acc]'); if (!b || !A) return; const k = b.dataset.acc; if (k === 'in') return; e.preventDefault();
-  const mail = ($('#accMail') || {}).value?.trim(), pass = ($('#accPass') || {}).value;
+  const box = b.closest('#accBox, #gateAcc') || document, mail = (box.querySelector('.acc-mail') || {}).value?.trim(), pass = (box.querySelector('.acc-pass') || {}).value;
   try {
     if (k === 'google') { const p = new A.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
       try { await A.auth.signInWithPopup(A.au, p); } catch (er) { if (er.code === 'auth/popup-blocked' || er.code === 'auth/operation-not-supported-in-this-environment') await A.auth.signInWithRedirect(A.au, p); else throw er; } }
     else if (k === 'up') { if (!mail || !pass) return say('{כתבי|כתוב} מייל וסיסמה, ואז "הרשמה"'); await A.auth.createUserWithEmailAndPassword(A.au, mail, pass); }
     else if (k === 'reset') { if (!mail) return say('{כתבי|כתוב} את המייל שלך למעלה, ואז "שכחתי סיסמה"'); await A.auth.sendPasswordResetEmail(A.au, mail); say('שלחתי מייל עם קישור לסיסמה חדשה 📩'); }
-    else if (k === 'out') { clearTimeout(pushT); await push(); await A.auth.signOut(A.au); localStorage.removeItem(KEY); localStorage.removeItem(OWNER); location.reload(); }
+    else if (k === 'out') { clearTimeout(pushT); await push(); await A.auth.signOut(A.au); localStorage.removeItem(KEY); localStorage.removeItem(OWNER); localStorage.removeItem('luz-gate'); location.reload(); }
   } catch (er) { say(errText(er)); } });
 document.addEventListener('submit', async e => { if (!e.target.matches('[data-acc-form]') || !A) return; e.preventDefault();
-  try { await A.auth.signInWithEmailAndPassword(A.au, $('#accMail').value.trim(), $('#accPass').value); } catch (er) { say(errText(er)); } });
+  const f = e.target; try { await A.auth.signInWithEmailAndPassword(A.au, f.querySelector('.acc-mail').value.trim(), f.querySelector('.acc-pass').value); } catch (er) { say(errText(er)); } });
 // the settings page is drawn again on every visit
-new MutationObserver(() => { const b = $('#accBox'); if (b && !b.dataset.r) render(); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(() => { const b = $('#accBox'), g = $('#gateAcc'); if ((b && !b.dataset.r) || (g && !g.dataset.r)) render(); }).observe(document.body, { childList: true, subtree: true });
 
 start().catch(() => { state = 'err'; msg = 'אין חיבור לחשבון כרגע. הנתונים נשמרים במכשיר'; render(); });

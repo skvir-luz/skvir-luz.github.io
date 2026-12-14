@@ -42,7 +42,7 @@
 </header>
 
 <main class="page" id="page" tabindex="-1"></main>
-<footer class="credit">תכנון, עיצוב ובנייה: אתי לזר · <a href="tel:0548540853" dir="ltr">054-854-0853</a><br>© כל הזכויות שמורות</footer>
+<footer class="credit">תכנון, עיצוב ובנייה: אתי לזר · <a href="tel:0548540853" dir="ltr">054-854-0853</a> · <a href="mailto:etti0853@gmail.com" dir="ltr">etti0853@gmail.com</a><br>© כל הזכויות שמורות</footer>
 
 <!-- floating bottom bar -->
 <nav class="dock" id="dock" aria-label="ניווט">
@@ -209,7 +209,7 @@
       <div class="btns">
         <button class="btn soft" data-act="lost">הלכתי לאיבוד</button><button class="btn soft" data-act="breathe">רגע להירגע</button>
         <button class="btn soft" data-act="weak">יום חלש</button><button class="btn soft" data-act="freed">התפנה לי זמן</button>
-        <button class="btn soft" data-act="move">2 דקות תנועה</button><button class="btn soft" data-act="lowMode" aria-pressed="false">🪫 אין לי כוח</button><button class="btn soft" data-act="together"><i class="sq-ico" aria-hidden="true"></i> לעבוד ביחד</button><button class="btn soft" data-act="dmSuggest">⚡ משהו לאנרגיה</button><button class="btn soft" data-act="share">{לשתף את השותפה|לשתף את השותף}</button>
+        <button class="btn soft" data-act="move">2 דקות תנועה</button><button class="btn soft" data-act="lowMode" aria-pressed="false">🪫 אין לי כוח</button><button class="btn soft" data-act="together"><i class="sq-ico" aria-hidden="true"></i> לעבוד ביחד</button><button class="btn soft" data-act="dmSuggest">⚡ משהו לאנרגיה</button><button class="btn soft" data-act="share">{לשתף חברה|לשתף חבר}</button>
       </div>
       <div id="helpBox" style="margin-top:14px"></div>
     </div>
@@ -336,7 +336,7 @@
     <li><h3>איזה פינוק מחכה לי?</h3><div class="chips" id="treatChips"></div></li>
     <li><h3>למה זה חשוב לי היום?</h3><input class="line" data-m="why" style="width:100%;margin-top:10px" aria-label="למה זה חשוב"></li>
   </ol>
-  <div class="btns"><button class="btn fill big" data-act="morningDone">יאללה, {מתחילה|מתחיל}!</button><button class="btn big soft" data-act="sharePlan">{לשלוח את התכנית לשותפה|לשלוח את התכנית לשותף}</button></div>
+  <div class="btns"><button class="btn fill big" data-act="morningDone">יאללה, {מתחילה|מתחיל}!</button><button class="btn big soft" data-act="sharePlan">{לשלוח את התכנית לחברה|לשלוח את התכנית לחבר}</button></div>
 </template>
 
 <template id="t-memory">
@@ -429,6 +429,10 @@
 </template>
 <template id="t-settings">
   <div class="hdr"><div><h1 class="split">הגדרות</h1></div></div>
+  <div class="card help-card">
+    <h3>הסבר על האתר</h3>
+    <div class="btns"><button class="btn small soft" data-act="intro">ההסבר על כל האפשרויות</button><button class="btn small soft" data-act="tour">סיור מודרך על המסך</button><button class="btn small ghost" data-act="tipsReset">להחזיר את ההסברים בכל מסך</button></div>
+  </div>
   <div class="card acc-card">
     <h3>החשבון שלי</h3>
     <div id="accBox"></div>
@@ -511,8 +515,8 @@
       <ul class="ifthen my-quotes" id="myQuotes" style="margin-top:14px"></ul>
     </div>
     <div class="card">
-      <h3>{שותפה|שותף} לאחריות</h3>
-      <div class="note">{מישהי שאת משתפת אותה|מישהו שאתה משתף אותו} בתכנית ובהתקדמות. אפשר לשלוח בוואטסאפ, במייל או בצ'אט של גוגל — ההודעה נפתחת מוכנה, {ואת שולחת|ואתה שולח} בעצמך.</div>
+      <h3>{לשתף חברה|לשתף חבר}</h3>
+      <div class="note">{חברה שאת משתפת אותה|חבר שאתה משתף אותו} בתכנית ובהתקדמות. אפשר לשלוח בוואטסאפ, במייל או בצ'אט של גוגל — ההודעה נפתחת מוכנה, {ואת שולחת|ואתה שולח} בעצמך.</div>
       <div class="field"><label>שם</label><input class="line" data-s="partner"></div>
       <div class="field"><label>טלפון לוואטסאפ (לא חובה)</label><input class="line" data-s="partnerPhone" inputmode="tel" dir="ltr" placeholder="05x-xxxxxxx"></div>
       <div class="field"><label>מייל (לא חובה)</label><input class="line" data-s="partnerEmail" type="email" dir="ltr" placeholder="name@gmail.com"></div>
@@ -531,8 +535,27 @@
   <button class="btn fill" id="welcomeGo" style="margin-top:10px">{מתחילה|מתחיל}</button>
 </dialog>
 
-<script src="app.js"></script>
+<!-- first visit: sign in (optional), before getting to know each other -->
+<dialog id="gate" class="gate" aria-labelledby="gateT">
+  <img class="gate-sq" src="img/squirrel/f/wave.png" alt="">
+  <h2 id="gateT">ברוכים הבאים ל<span class="hand">הלו"ז שלי</span></h2>
+  <p class="gate-lead">עם חשבון, הלו"ז נשמר בענן ומחכה בכל מחשב ובכל טלפון.</p>
+  <div id="gateAcc"></div>
+  <button class="btn ghost gate-skip" data-act="gateSkip">להמשיך בלי חשבון</button>
+  <p class="note">בלי חשבון הכל נשמר רק במכשיר הזה. אפשר להתחבר גם אחר כך, בהגדרות.</p>
+</dialog>
+
+<!-- first visit: short slides about everything on the site -->
+<dialog id="intro" class="intro" aria-labelledby="inT">
+  <div class="in-art" id="inArt"></div>
+  <h2 id="inT"></h2>
+  <p id="inP"></p>
+  <div class="in-dots" id="inDots" aria-hidden="true"></div>
+  <div class="btns"><button class="btn fill" data-act="inNext" id="inNext">הבא</button><button class="btn" data-act="inBack" id="inBack">הקודם</button><button class="btn soft hidden" data-act="inTour" id="inTour">סיור מודרך על המסך</button><button class="btn ghost" data-act="inEnd" id="inSkip">דילוג</button></div>
+</dialog>
+
 <script src="firebase-config.js"></script>
+<script src="app.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
 </html>
