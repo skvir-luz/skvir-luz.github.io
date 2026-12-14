@@ -960,3 +960,23 @@ html.g-m .sq-ico{background-image:url(img/squirrel/m/stand-caring.png)}
 /* an image that a filter replaced with an empty one */
 img.img-blank{visibility:hidden!important}
 html.sqi-blank-f:not(.g-m) .sq-ico,html.sqi-blank-m.g-m .sq-ico{display:none}
+
+/* the acorn counter at the top (leads to the house) */
+.acorn-hud{display:flex;align-items:center;gap:6px;height:46px;padding:0 14px 0 12px;border-radius:23px;border:0;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);cursor:pointer;font:inherit;color:inherit;transition:transform .3s var(--spring)}
+.acorn-hud:hover{transform:scale(1.06)}
+.acorn-hud .acorn{width:26px;height:26px}
+.acorn-hud .hud-n{font-size:20px;line-height:1}
+.hud-goal{display:flex;align-items:center;gap:6px;border-inline-start:1px solid var(--line);padding-inline-start:8px;margin-inline-start:2px}
+.hud-goal img{width:28px;height:28px;object-fit:contain}
+.hud-t{font-size:14px;white-space:nowrap}
+.hud-bar{display:block;width:44px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--c5) 18%,transparent);overflow:hidden}
+.hud-bar i{display:block;height:100%;background:var(--c5);border-radius:3px;transition:width .6s ease}
+.acorn-hud.ready{box-shadow:0 0 0 3px color-mix(in srgb,var(--c5) 45%,transparent),var(--shadow);animation:hudPulse 1.6s ease-in-out infinite}
+.acorn-hud.bump{animation:hudBump .5s var(--spring)}
+@keyframes hudBump{40%{transform:scale(1.25)}}
+@keyframes hudPulse{50%{transform:scale(1.06)}}
+.acorn-fly{position:fixed;width:36px;height:36px;z-index:9999;pointer-events:none}
+@media (max-width:600px){.hud-t{display:none}.acorn-hud{padding:0 10px}.hud-bar{width:32px}}
+/* the shop: my goal */
+.shop-it .goal-b{margin-top:4px;font-size:13px}
+.shop-it.goal{box-shadow:0 0 0 2px var(--c5)}

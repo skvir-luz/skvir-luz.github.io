@@ -86,10 +86,28 @@ async function push() { if (!user || !synced || !A) return; const d = local(); i
     mark(up, data); lastSync = Date.now(); state = 'ok'; msg = ''; }
   catch (e) { state = 'err'; msg = 'לא הצלחתי לשמור בחשבון. אנסה שוב בעוד רגע'; clearTimeout(pushT); pushT = setTimeout(push, 20000); }
   busy = false; render(); }
-// put the account's data on screen. In the middle of something: wait until it is done
+/* merging two copies (this device + the account), so that nothing done on either one is lost:
+   tasks of every day are joined by id, and a task marked done on one of them stays done;
+   successes, things bought for the house and the higher number of acorns and points are kept. Everything else comes from the newer copy. */
+function merge(a, b) { const n = (a.updated || 0) >= (b.updated || 0) ? a : b, m = n === a ? b : a, o = JSON.parse(JSON.stringify(n));
+  o.tasks = o.tasks || {};
+  Object.keys(m.tasks || {}).forEach(d => { const L = o.tasks[d] = o.tasks[d] || [], by = {}; L.forEach(x => { by[x.id] = x; });
+    (m.tasks[d] || []).forEach(y => { const x = by[y.id]; if (!x) { L.push(JSON.parse(JSON.stringify(y))); return; }
+      if (y.done && !x.done) ['done', 'doneAt', 'took', 'acorns'].forEach(k => { if (y[k] !== undefined) x[k] = y[k]; });
+      if ((y.spent || 0) > (x.spent || 0)) x.spent = y.spent; if ((y.worked || 0) > (x.worked || 0)) x.worked = y.worked;
+      if (y.steps && !x.steps) x.steps = y.steps; }); });
+  const seen = new Set((o.wins || []).map(w => w.t + '|' + w.d)); o.wins = (o.wins || []).concat((m.wins || []).filter(w => !seen.has(w.t + '|' + w.d)));
+  o.acorns = Math.max(a.acorns || 0, b.acorns || 0); o.points = Math.max(a.points || 0, b.points || 0);
+  if (m.house && m.house.own) { o.house = o.house || {}; o.house.own = Array.from(new Set((o.house.own || []).concat(m.house.own))); }
+  return o; }
+// put the account's data on screen. If this device has something the account doesn't, the two are merged first.
+// In the middle of something: wait until it is done
 function take(r) { if (busyNow()) { waiting = r; return; } waiting = null;
-  localStorage.setItem(KEY, r.data); localStorage.setItem(OWNER, user.uid); mark(r.updated, r.data); lastSync = Date.now(); state = 'ok';
-  if (window.luzReplace && window.luzReplace(r.data)) render(); else location.reload(); }
+  const mine = local(); let data = r.data, again = false;
+  if (mine && dirty()) { try { data = JSON.stringify(merge(mine, JSON.parse(r.data))); again = body(JSON.parse(data)) !== body(JSON.parse(r.data)); } catch (e) { data = r.data; } }
+  localStorage.setItem(KEY, data); localStorage.setItem(OWNER, user.uid); mark(r.updated, r.data); lastSync = Date.now(); state = 'ok';
+  if (window.luzReplace && window.luzReplace(data)) render(); else location.reload();
+  if (again) { clearTimeout(pushT); pushT = setTimeout(push, 800); } }
 setInterval(() => { if (waiting && !busyNow()) take(waiting); }, 1500);
 function apply(remote) { localStorage.setItem(KEY, remote.data); localStorage.setItem(OWNER, user.uid); mark(remote.updated, remote.data); location.reload(); }
 // live: another device saved
@@ -104,9 +122,9 @@ async function settle() { state = 'loading'; render();
   if (owner && owner !== user.uid) { if (remote) return apply(remote); localStorage.removeItem(KEY); localStorage.setItem(OWNER, user.uid); return location.reload(); }
   if (!remote) { localStorage.setItem(OWNER, user.uid); state = 'ok'; if (mine) await pushNow(); else { localStorage.setItem(BASE, '0'); synced = true; listen(); render(); } return; }
   if (owner === user.uid) { const r = remote.updated || 0;
-    // a device from before this sync method: one last time by date
-    if (!localStorage.getItem(BASE)) { if (r >= ((mine && mine.updated) || 0)) return apply(remote); return pushNow(); }
-    if (r > base()) return apply(remote);               // changed on another device
+    // a device from before this sync method, or the account changed on another device: merge both
+    if (!localStorage.getItem(BASE) || r > base()) { if (!localStorage.getItem(BASE)) localStorage.removeItem(SUM);
+      synced = true; listen(); take(remote); render(); return; }
     synced = true; listen(); state = 'ok'; lastSync = Date.now(); if (dirty()) await push(); else render(); return; }
   // first sign-in on this device
   if (!meaningful(mine)) return apply(remote);

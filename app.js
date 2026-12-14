@@ -1560,16 +1560,17 @@ function plTimeline() {
     <button class="btn small ghost" data-act="plArrange">לסדר מחדש</button> <button class="btn small ghost" data-act="plClear">להסתיר את הלו"ז</button></details>`;
 }
 const _rDayPl = R.day; R.day = function () { _rDayPl(); plTimeline(); };
-// acorns: a planned task that is done adds one, on time adds two
+// acorns: every task that is done adds one; a task from the hourly plan done on time adds two. "done now" counts too
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act="toggle"]'); if (!el) return; const li = el.closest('li[data-id]'); if (!li) return;
-  setTimeout(() => { const t = dayTasks(today()).find(x => x.id === li.dataset.id); if (!t || !t.planned) return;
-    if (t.done && !t.acorns) { const P = (S.plans || {})[key(today())] || [], r = P.find(x => x.id === t.id), ontime = r && nowMin() <= r.start + r.dur + 15;
+  const el = e.target.closest('[data-act="toggle"],[data-act="doneNow"]'); if (!el) return; const li = el.closest('li[data-id]'), id = li ? li.dataset.id : S.current; if (!id) return;
+  const from = el.getBoundingClientRect();
+  setTimeout(() => { const t = dayTasks(today()).find(x => x.id === id); if (!t || t.kind === 'event') return;
+    if (t.done && !t.acorns) { const P = (S.plans || {})[key(today())] || [], r = t.planned && P.find(x => x.id === t.id), ontime = !!r && nowMin() <= r.start + r.dur + 15;
       t.acorns = ontime ? 2 : 1; S.acorns = (S.acorns || 0) + t.acorns; save();
-      toast(`+${t.acorns} ${t.acorns > 1 ? 'בלוטים' : 'בלוט'} למחסן!`, ontime ? 'וגם בזמן!' : G('{כל הכבוד|כל הכבוד}'), { img: 'img/acorn.png', sq: 'happy-eyes', ms: 4000 }); }
-    else if (!t.done && t.acorns) { S.acorns = Math.max(0, (S.acorns || 0) - t.acorns); t.acorns = 0; save(); }
+      if (window.acornFly) window.acornFly(from, t.acorns, ontime); }
+    else if (!t.done && t.acorns) { S.acorns = Math.max(0, (S.acorns || 0) - t.acorns); t.acorns = 0; save(); if (window.hudDraw) window.hudDraw(); }
     if ($('#acornCount')) { $('#acornCount').innerHTML = acornsHTML(); plTimeline(); } }, 60);
-});
+}, true);
 // breaks and treats arrive on time (tasks already have their own reminder)
 setInterval(() => { const P = (S.plans || {})[key(today())]; if (!P) return; const m = nowMin();
   P.forEach(r => { if (r.type === 'task' || m < r.start || m > r.start + 1) return;
@@ -2094,6 +2095,48 @@ document.addEventListener('load', e => { if (e.target.tagName === 'IMG') blankIm
 setTimeout(() => document.querySelectorAll('img').forEach(blankImg), 2500);
 // the small squirrel next to buttons is a background picture: check it the same way
 addEventListener('load', () => { const g = isM() ? 'm' : 'f', t = new Image(); t.onload = () => { if (t.naturalWidth <= 4 && t.naturalHeight <= 4) html.classList.add('sqi-blank-' + g); }; t.src = 'img/squirrel/' + g + '/stand-caring.png'; }, { once: true });
+
+/* =====================================================================
+   15. the acorn counter at the top + a goal from the shop + an acorn that flies to it
+   ===================================================================== */
+const hud = document.createElement('button'); hud.className = 'acorn-hud'; hud.id = 'acornHud'; hud.type = 'button';
+hud.addEventListener('click', () => { location.hash = '#house'; });
+($('.quick') || document.body).appendChild(hud);
+const goalIt = () => { const g = S.goal && shopIt(S.goal); return g && !house().own.includes(g.id) ? g : null; };
+let hudKey = '';
+function hudDraw(force) { const n = S.acorns || 0, g = goalIt(), k = n + '|' + (g ? g.id : '') + '|' + isM();
+  if (!force && k === hudKey) return; hudKey = k;
+  const left = g ? Math.max(0, g.p - n) : 0, pct = g ? Math.min(100, Math.round(n / g.p * 100)) : 0;
+  hud.classList.toggle('ready', !!g && !left); hud.classList.toggle('has-goal', !!g);
+  hud.setAttribute('aria-label', G(`${n} בלוטים. ${g ? (left ? `עוד ${left} ל${g.n}` : `אפשר לקנות ${g.n}!`) : '{לחצי|לחץ} לבית של ' + SQNAME()}`));
+  hud.title = g ? `היעד: ${g.n}` : G('הבית של ' + SQNAME() + ': כאן קונים בבלוטים');
+  hud.innerHTML = `${ACORN}<b class="hud-n">${n}</b>${g ? `<span class="hud-goal"><img src="${shopImg(g)}" alt=""><span class="hud-t">${left ? 'עוד ' + left : 'אפשר לקנות!'}</span><i class="hud-bar"><i style="width:${pct}%"></i></i></span>` : ''}`; }
+window.hudDraw = () => hudDraw(true);
+setInterval(() => hudDraw(), 800); hudDraw(true);
+
+// the acorn flies from the button that was pressed to the counter
+window.acornFly = (from, n, ontime) => { const to = hud.getBoundingClientRect(); n = n || 1;
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const a = document.createElement('img'); a.src = 'img/acorn.png'; a.className = 'acorn-fly'; a.alt = '';
+    const x0 = from.left + from.width / 2 - 18, y0 = from.top + from.height / 2 - 18, x1 = to.left + 14, y1 = to.top + to.height / 2 - 18;
+    a.style.left = x0 + 'px'; a.style.top = y0 + 'px'; document.body.appendChild(a);
+    const reduce = html.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const anim = a.animate([{ transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
+      { transform: `translate(${(x1 - x0) / 2}px,${Math.min(y0, y1) - y0 - 90}px) scale(1.5) rotate(-25deg)`, opacity: 1, offset: .45 },
+      { transform: `translate(${x1 - x0}px,${y1 - y0}px) scale(.7) rotate(10deg)`, opacity: .9 }], { duration: reduce ? 1 : 900, easing: 'cubic-bezier(.5,0,.3,1)' });
+    anim.onfinish = () => { a.remove(); hudDraw(true); hud.classList.remove('bump'); void hud.offsetWidth; hud.classList.add('bump'); SND.pop(); }; }, i * 220);
+  const g = goalIt(), left = g ? g.p - (S.acorns || 0) : 0;
+  setTimeout(() => toast(`+${n} ${n > 1 ? 'בלוטים' : 'בלוט'} למחסן! 🌰`, g ? (left > 0 ? `עוד ${left} ל${g.n}` : G(`יש מספיק ל${g.n}! {לחצי|לחץ} על הבלוטים למעלה`)) : (ontime ? 'וגם בזמן!' : G('אפשר לקנות בהם דברים לבית של ' + SQNAME())), { img: 'img/acorn.png', sq: 'happy-eyes', ms: 3500 }), 950); };
+
+// the shop: "this is my goal"
+const _rHouseGoal = R.house; R.house = function () { _rHouseGoal(); const H = house();
+  $$('#hsShop .shop-it').forEach(card => { const buy = card.querySelector('[data-act="shopBuy"]'); if (!buy) return; const id = buy.dataset.id, on = S.goal === id;
+    card.classList.toggle('goal', on);
+    card.insertAdjacentHTML('beforeend', `<button class="btn small ghost goal-b" data-act="goalSet" data-id="${id}" aria-pressed="${on}">${on ? '⭐ היעד שלי' : '☆ לבחור כיעד'}</button>`); });
+  hudDraw(true); };
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="goalSet"]'); if (!el) return; e.stopPropagation();
+  const id = el.dataset.id, it = shopIt(id); S.goal = S.goal === id ? '' : id; save(); R.house(); hudDraw(true);
+  if (S.goal) buddy('proud', `יופי! עכשיו כל משימה מקרבת ל${it.n} 🌰`, 'thumb', true); }, true);
 
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
