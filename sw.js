@@ -1,8 +1,7 @@
 /* offline copy of the site + showing notifications */
-const C = 'luz-v11';
+const C = 'luz-v12';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'auth.js', 'firebase-config.js', 'manifest.webmanifest', 'img/icon-192.png',
-  'img/brain/caring.png', 'img/brain/curious.png', 'img/brain/focused.png', 'img/brain/empathetic.png', 'img/brain/eureka.png', 'img/brain/proud.png',
-  'fonts/FbAyala-Regular.otf', 'fonts/FbAyala-Bold.otf', 'fonts/FbGazoz-Regular.otf', 'fonts/FbGazoz-Medium.otf', 'fonts/FbGazoz-Bold.otf'];
+  'fonts/yarden-regular-alefalefalef.otf', 'fonts/yarden-bold-alefalefalef.otf', 'fonts/OHYaelLeibushor2.0-Regular.ttf'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 // network first (so updates show right away), the saved copy when offline

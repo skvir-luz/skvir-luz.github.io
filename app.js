@@ -149,7 +149,10 @@ const FACES = { caring: 'stand-caring', curious: 'stand-curious', focused: 'stan
 const POSES = ['stand-caring', 'stand-curious', 'stand-focused', 'stand-empathetic', 'stand-excited', 'stand-proud', 'wave', 'thumb', 'point', 'cheer', 'heart', 'think', 'jump', 'sit',
   'walk-1', 'walk-2', 'happy-eyes', 'laugh', 'wink', 'surprised', 'talk-ah', 'talk-ee', 'talk-oh', 'sleepy', 'yawn', 'asleep'];
 const B = id => document.getElementById(id);
-function sqLoad() { POSES.forEach(n => { const i = new Image(); i.src = SQP() + n + '.png'; }); }
+// the poses load quietly in the background, one at a time, only after the page itself is ready
+let sqQ = 0;
+function sqLoad() { const run = ++sqQ, list = POSES.slice(), next = () => { if (run !== sqQ || !list.length) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(next, 30); i.src = SQP() + list.shift() + '.png'; };
+  const go = () => setTimeout(next, 800); if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); }
 let sqFront = null, sqCur = '', sqBase = 'stand-caring', moving = false;
 // show a pose: the new picture fades in over the old one
 function pose(n, instant) {
@@ -2090,7 +2093,7 @@ const blankImg = i => { if (i.complete && i.naturalWidth) i.classList.toggle('im
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') blankImg(e.target); }, true);
 setTimeout(() => document.querySelectorAll('img').forEach(blankImg), 2500);
 // the small squirrel next to buttons is a background picture: check it the same way
-['f', 'm'].forEach(g => { const t = new Image(); t.onload = () => { if (t.naturalWidth <= 4 && t.naturalHeight <= 4) html.classList.add('sqi-blank-' + g); }; t.src = 'img/squirrel/' + g + '/stand-caring.png'; });
+addEventListener('load', () => { const g = isM() ? 'm' : 'f', t = new Image(); t.onload = () => { if (t.naturalWidth <= 4 && t.naturalHeight <= 4) html.classList.add('sqi-blank-' + g); }; t.src = 'img/squirrel/' + g + '/stand-caring.png'; }, { once: true });
 
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
