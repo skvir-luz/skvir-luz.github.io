@@ -12,12 +12,22 @@ const when = ms => { if (!ms) return ''; const m = Math.round((Date.now() - ms) 
 const HEB = { 'auth/invalid-email': 'המייל לא נראה תקין', 'auth/missing-password': 'חסרה סיסמה', 'auth/weak-password': 'הסיסמה קצרה מדי (לפחות 6 תווים)',
   'auth/email-already-in-use': 'כבר יש חשבון עם המייל הזה. {נסי|נסה} "כניסה"', 'auth/invalid-credential': 'המייל או הסיסמה לא נכונים', 'auth/wrong-password': 'הסיסמה לא נכונה',
   'auth/user-not-found': 'אין חשבון עם המייל הזה. {נסי|נסה} "הרשמה"', 'auth/too-many-requests': 'יותר מדי ניסיונות. {נסי|נסה} שוב בעוד כמה דקות',
-  'auth/network-request-failed': 'אין חיבור לאינטרנט', 'auth/popup-closed-by-user': 'החלון נסגר לפני הכניסה', 'auth/unauthorized-domain': 'הכתובת הזו עוד לא מאושרת ב-Firebase' };
-const errText = e => HEB[e && e.code] || 'משהו השתבש. {נסי|נסה} שוב';
+  'auth/network-request-failed': 'אין חיבור לאינטרנט, או שסינון האינטרנט חוסם את הכניסה', 'auth/popup-closed-by-user': 'החלון של Google נסגר לפני הכניסה. {נסי|נסה} שוב',
+  'auth/cancelled-popup-request': 'החלון של Google נסגר לפני הכניסה. {נסי|נסה} שוב', 'auth/unauthorized-domain': 'הכתובת הזו עוד לא מאושרת ב-Firebase',
+  'auth/web-storage-unsupported': 'הדפדפן חוסם שמירת נתונים (אולי גלישה בסתר). {נסי|נסה} בחלון רגיל', 'auth/operation-not-allowed': 'סוג הכניסה הזה לא פעיל כרגע',
+  'auth/user-disabled': 'החשבון הזה הושבת', 'auth/internal-error': 'משהו השתבש בחיבור ל-Google. {נסי|נסה} שוב, או {היכנסי|היכנס} עם מייל וסיסמה' };
+const errText = e => HEB[e && e.code] || 'משהו השתבש. {נסי|נסה} שוב' + (e && e.code ? ` (${e.code.replace('auth/', '')})` : '');
+// Google does not allow signing in from inside other apps (Facebook, Instagram and the like)
+const inApp = /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|; wv\)/i.test(navigator.userAgent);
 
 let A = null, user = null, lastSync = 0, state = 'off', msg = '', pushT = 0, busy = false;
 
-function render() { document.querySelectorAll('#accBox, #gateAcc').forEach(b => { b.dataset.r = 1; b.innerHTML = view(); });
+// drawing the box again keeps what was already typed (and where the cursor was)
+function render() { document.querySelectorAll('#accBox, #gateAcc').forEach(b => {
+    const m = b.querySelector('.acc-mail'), p = b.querySelector('.acc-pass'), mv = m ? m.value : '', pv = p ? p.value : '', fo = document.activeElement, fm = fo === m, fp = fo === p;
+    b.dataset.r = 1; b.innerHTML = view();
+    const m2 = b.querySelector('.acc-mail'), p2 = b.querySelector('.acc-pass');
+    if (m2) { m2.value = mv; if (fm) m2.focus(); } if (p2) { p2.value = pv; if (fp) p2.focus(); } });
   const w = $('#welAcc'); if (w) w.innerHTML = user ? `✓ {מחוברת|מחובר} לחשבון <bdi>${esc(user.email || user.displayName || '')}</bdi>. הלו"ז יישמר בו אוטומטית.` : ''; }
 function view() {
   if (!CFG) return '<p class="note">הכניסה לחשבון עוד לא מחוברת באתר הזה.</p>';
@@ -28,6 +38,7 @@ function view() {
       <p class="note">{את יכולה|אתה יכול} להיכנס מכל מחשב או טלפון ולראות את אותו לו"ז.</p>
       <button class="btn small ghost" data-acc="out">יציאה מהחשבון</button>`; }
   return `<p class="note acc-intro">אפשר להשתמש בלי להיכנס, ואז הכל נשמר רק במכשיר הזה. עם חשבון: גיבוי אוטומטי, ואותו לו"ז במחשב ובטלפון.</p>
+    ${inApp ? '<p class="acc-msg">האתר נפתח בתוך אפליקציה, ושם Google לא מאפשרת להיכנס. {פתחי|פתח} את הקישור בכרום או בספארי, או {היכנסי|היכנס} עם מייל וסיסמה.</p>' : ''}
     <button class="btn fill acc-g" data-acc="google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>
     <div class="acc-or"><span>או עם מייל</span></div>
     <form class="acc-form" data-acc-form>
@@ -71,6 +82,11 @@ async function settle() { state = 'loading'; render();
 // the app calls this after every save
 window.luzSaved = () => { if (!user || localStorage.getItem(OWNER) !== user.uid) return; clearTimeout(pushT); pushT = setTimeout(push, 1500); };
 
+// in the middle of something (an open window, or typing): never reload the page then
+const busyNow = () => !!document.querySelector('dialog[open], .tour.show, .focus.show, .acc-dlg') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
+// a button pressed before the sign-in code finished loading waits for it, instead of doing nothing
+async function whenReady() { if (A) return true; if (!CFG) return false; say('רגע, החיבור נטען...'); await ready;
+  if (!A) { say('אין חיבור לחשבון כרגע. {בדקי|בדוק} את האינטרנט ו{נסי|נסה} שוב'); return false; } msg = ''; render(); return true; }
 async function start() {
   if (!CFG) { render(); return; }
   const [app, auth, fs] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
@@ -79,11 +95,12 @@ async function start() {
   auth.getRedirectResult(au).catch(e => say(errText(e)));
   auth.onAuthStateChanged(au, u => { user = u; msg = ''; if (u) settle().finally(gateDone); else { state = 'off'; render(); } });
   // coming back to the tab: take newer data from another device
-  document.addEventListener('visibilitychange', async () => { if (document.hidden || !user || localStorage.getItem(OWNER) !== user.uid) return;
+  document.addEventListener('visibilitychange', async () => { if (document.hidden || !user || localStorage.getItem(OWNER) !== user.uid || busyNow()) return;
     try { const r = await pull(), m = local(); if (r && (r.updated || 0) > ((m && m.updated) || 0) + 1000) apply(r); } catch (e) {} });
 }
 
-document.addEventListener('click', async e => { const b = e.target.closest('[data-acc]'); if (!b || !A) return; const k = b.dataset.acc; if (k === 'in') return; e.preventDefault();
+document.addEventListener('click', async e => { const b = e.target.closest('[data-acc]'); if (!b) return; const k = b.dataset.acc; if (k === 'in') return; e.preventDefault();
+  if (!(await whenReady())) return;
   const box = b.closest('#accBox, #gateAcc') || document, mail = (box.querySelector('.acc-mail') || {}).value?.trim(), pass = (box.querySelector('.acc-pass') || {}).value;
   try {
     if (k === 'google') { const p = new A.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
@@ -92,9 +109,10 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
     else if (k === 'reset') { if (!mail) return say('{כתבי|כתוב} את המייל שלך למעלה, ואז "שכחתי סיסמה"'); await A.auth.sendPasswordResetEmail(A.au, mail); say('שלחתי מייל עם קישור לסיסמה חדשה 📩'); }
     else if (k === 'out') { clearTimeout(pushT); await push(); await A.auth.signOut(A.au); localStorage.removeItem(KEY); localStorage.removeItem(OWNER); localStorage.removeItem('luz-gate'); location.reload(); }
   } catch (er) { say(errText(er)); } });
-document.addEventListener('submit', async e => { if (!e.target.matches('[data-acc-form]') || !A) return; e.preventDefault();
+document.addEventListener('submit', async e => { if (!e.target.matches('[data-acc-form]')) return; e.preventDefault();
+  if (!(await whenReady())) return;
   const f = e.target; try { await A.auth.signInWithEmailAndPassword(A.au, f.querySelector('.acc-mail').value.trim(), f.querySelector('.acc-pass').value); } catch (er) { say(errText(er)); } });
 // the settings page is drawn again on every visit
 new MutationObserver(() => { const b = $('#accBox'), g = $('#gateAcc'); if ((b && !b.dataset.r) || (g && !g.dataset.r)) render(); }).observe(document.body, { childList: true, subtree: true });
 
-start().catch(() => { state = 'err'; msg = 'אין חיבור לחשבון כרגע. הנתונים נשמרים במכשיר'; render(); });
+const ready = start().catch(() => { state = 'err'; msg = 'אין חיבור לחשבון כרגע. הנתונים נשמרים במכשיר'; render(); });

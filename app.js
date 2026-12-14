@@ -2032,7 +2032,9 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
   else if (a === 'tipsReset') { e.stopPropagation(); S.tips = {}; S.tipsOff = 0; save(); SND.pop(); toast('ההסברים יחזרו בכל מסך'); scrTip(); } }, true);
 $('#intro').addEventListener('cancel', e => { e.preventDefault(); introEnd(false); });
 $('#intro').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') $('#inNext').click(); else if (e.key === 'ArrowRight') $('#inBack').click(); });
-applyLook(); setInterval(() => { applyLook(); if ((location.hash || '#now') === '#now' && $('#hoursLeft')) R.now(); }, 60 * 1000);
+// every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
+const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
+applyLook(); setInterval(() => { applyLook(); if ((location.hash || '#now') === '#now' && $('#hoursLeft') && !midAction()) R.now(); }, 60 * 1000);
 idle(); render();
 if (document.fonts) document.fonts.ready.then(movePill);
 if (!welcome() && !greeted) setTimeout(() => buddy('caring', (S.settings.name ? 'היי ' + S.settings.name + '! ' : '') + rnd(SAY.hi), 'wave'), 900);
