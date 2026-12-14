@@ -980,3 +980,14 @@ html.sqi-blank-f:not(.g-m) .sq-ico,html.sqi-blank-m.g-m .sq-ico{display:none}
 /* the shop: my goal */
 .shop-it .goal-b{margin-top:4px;font-size:13px}
 .shop-it.goal{box-shadow:0 0 0 2px var(--c5)}
+
+/* the "about" page on the first visit */
+.about{max-width:620px;width:calc(100% - 28px);max-height:calc(100dvh - 40px);display:none;flex-direction:column;text-align:start}
+.about[open]{display:flex}
+.about h2{text-align:center;margin:0 0 10px}
+.about-body{overflow:auto;padding:0 4px 6px;line-height:1.6;font-size:17px}
+.about-body h3{margin:18px 0 4px}
+.about-body p{margin:0 0 8px}
+.about-body ul{margin:0;padding-inline-start:20px}
+.about-body li{margin-bottom:6px}
+.about-go{align-self:center;margin-top:14px;min-width:180px}

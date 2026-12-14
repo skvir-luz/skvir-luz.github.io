@@ -2138,6 +2138,19 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
   const id = el.dataset.id, it = shopIt(id); S.goal = S.goal === id ? '' : id; save(); R.house(); hudDraw(true);
   if (S.goal) buddy('proud', `יופי! עכשיו כל משימה מקרבת ל${it.n} 🌰`, 'thumb', true); }, true);
 
+/* =====================================================================
+   16. the "about" page: opens first on the first visit, and from the settings
+   ===================================================================== */
+const ABOUT = 'luz-about';
+const _welcomeAbout = welcome;
+welcome = function () { if (welcomed()) return false;
+  if (!localStorage.getItem(ABOUT)) { const d = $('#about'); if (!d.open) { d.showModal(); d.querySelector('.about-body').scrollTop = 0; } return true; }
+  return _welcomeAbout(); };
+function aboutDone() { const d = $('#about'), first = !localStorage.getItem(ABOUT); localStorage.setItem(ABOUT, '1'); if (d.open) d.close(); if (first && !welcomed()) welcome(); }
+$('#about').addEventListener('cancel', e => { e.preventDefault(); aboutDone(); });
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="aboutGo"],[data-act="aboutOpen"]'); if (!el) return; e.stopPropagation();
+  if (el.dataset.act === 'aboutGo') aboutDone(); else { const d = $('#about'); d.showModal(); d.querySelector('.about-body').scrollTop = 0; } }, true);
+
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
 applyLook(); setInterval(() => { applyLook(); if ((location.hash || '#now') === '#now' && $('#hoursLeft') && !midAction()) R.now(); }, 60 * 1000);
