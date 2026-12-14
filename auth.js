@@ -91,9 +91,10 @@ async function start() {
   if (!CFG) { render(); return; }
   const [app, auth, fs] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
   const fa = app.initializeApp(CFG), au = auth.getAuth(fa); au.languageCode = 'he';
-  A = { au, auth, db: fs.getFirestore(fa), doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc };
+  A = { au, auth, db: fs.getFirestore(fa), doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, increment: fs.increment, getDocs: fs.getDocs, collection: fs.collection };
+  countVisit();
   auth.getRedirectResult(au).catch(e => say(errText(e)));
-  auth.onAuthStateChanged(au, u => { user = u; msg = ''; if (u) settle().finally(gateDone); else { state = 'off'; render(); } });
+  auth.onAuthStateChanged(au, u => { user = u; msg = ''; markMe(); statsAt = 0; renderStats(); if (u) settle().finally(gateDone); else { state = 'off'; render(); } });
   // coming back to the tab: take newer data from another device
   document.addEventListener('visibilitychange', async () => { if (document.hidden || !user || localStorage.getItem(OWNER) !== user.uid || busyNow()) return;
     try { const r = await pull(), m = local(); if (r && (r.updated || 0) > ((m && m.updated) || 0) + 1000) apply(r); } catch (e) {} });
@@ -112,7 +113,36 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
 document.addEventListener('submit', async e => { if (!e.target.matches('[data-acc-form]')) return; e.preventDefault();
   if (!(await whenReady())) return;
   const f = e.target; try { await A.auth.signInWithEmailAndPassword(A.au, f.querySelector('.acc-mail').value.trim(), f.querySelector('.acc-pass').value); } catch (er) { say(errText(er)); } });
+/* ---------- an anonymous visit counter: no cookies and nothing that identifies anyone, only numbers per day ----------
+   stats/<yyyy-mm-dd> = { visits, visitors, devices } and stats/all = the same since the start. Anyone can only add 1; only the site owner can read. */
+const ADMIN = 'h24Q7aYGkGQ9auA5diRXWj4nlP62';
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function countVisit() { try {
+  if (location.hostname !== 'skvir-luz.github.io' || localStorage.getItem(OWNER) === ADMIN || localStorage.getItem('luz-me') || sessionStorage.getItem('luz-visit')) return;
+  sessionStorage.setItem('luz-visit', '1');
+  const d = dayKey(), first = !localStorage.getItem('luz-dev'), newDay = localStorage.getItem('luz-day') !== d;
+  localStorage.setItem('luz-dev', '1'); localStorage.setItem('luz-day', d);
+  const inc = { visits: A.increment(1) }; if (newDay) inc.visitors = A.increment(1); if (first) inc.devices = A.increment(1);
+  A.setDoc(A.doc(A.db, 'stats', d), inc, { merge: true }).catch(() => {}); A.setDoc(A.doc(A.db, 'stats', 'all'), inc, { merge: true }).catch(() => {});
+} catch (e) {} }
+// the site owner's own devices are not counted
+function markMe() { if (user && user.uid === ADMIN) localStorage.setItem('luz-me', '1'); }
+
+let statsAt = 0;
+async function renderStats() { const card = $('#statsCard'), box = $('#statsBox'); if (!card || !box) return;
+  const me = user && user.uid === ADMIN; card.classList.toggle('hidden', !me); box.dataset.r = 1; if (!me || !A) return;
+  if (Date.now() - statsAt < 3000) return; statsAt = Date.now(); box.innerHTML = '<p class="note">רגע, סופרת...</p>';
+  try { const all = {}; (await A.getDocs(A.collection(A.db, 'stats'))).forEach(s => all[s.id] = s.data());
+    const sum = (n, f) => { let t = 0; for (let i = 0; i < n; i++) { const x = all[dayKey(new Date(Date.now() - i * 864e5))]; t += (x && x[f]) || 0; } return t; };
+    const tot = all.all || {}, row = (l, n) => `<tr><td>${l}</td><td><b>${sum(n, 'visits')}</b></td><td><b>${sum(n, 'visitors')}</b></td></tr>`;
+    box.innerHTML = `<table class="stats-t"><tr><th></th><th>כניסות</th><th>מבקרות שונות</th></tr>${row('היום', 1)}${row('7 ימים', 7)}${row('30 יום', 30)}
+      <tr><td>מההתחלה</td><td><b>${tot.visits || 0}</b></td><td><b>${tot.devices || 0}</b></td></tr></table>
+      <p class="note">נספרות רק כניסות לאתר החי, בלי שלך. "מבקרות שונות" = מכשירים שונים (בטלפון ובמחשב של אותה אחת נספרות פעמיים). בלי עוגיות ובלי פרטים מזהים.</p>
+      <button class="btn small ghost" data-stats="1">רענון</button>`; }
+  catch (e) { box.innerHTML = '<p class="note">לא הצלחתי לקרוא את המספרים כרגע.</p>'; } }
+document.addEventListener('click', e => { if (e.target.closest('[data-stats]')) { statsAt = 0; renderStats(); } });
+
 // the settings page is drawn again on every visit
-new MutationObserver(() => { const b = $('#accBox'), g = $('#gateAcc'); if ((b && !b.dataset.r) || (g && !g.dataset.r)) render(); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(() => { const b = $('#accBox'), g = $('#gateAcc'), s = $('#statsBox'); if ((b && !b.dataset.r) || (g && !g.dataset.r)) render(); if (s && !s.dataset.r) renderStats(); }).observe(document.body, { childList: true, subtree: true });
 
 const ready = start().catch(() => { state = 'err'; msg = 'אין חיבור לחשבון כרגע. הנתונים נשמרים במכשיר'; render(); });
