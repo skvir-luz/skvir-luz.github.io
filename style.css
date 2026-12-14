@@ -959,3 +959,4 @@ html.g-m .sq-ico{background-image:url(img/squirrel/m/stand-caring.png)}
 .took{background:color-mix(in srgb,var(--c5) 14%,transparent)}
 /* an image that a filter replaced with an empty one */
 img.img-blank{visibility:hidden!important}
+html.sqi-blank-f:not(.g-m) .sq-ico,html.sqi-blank-m.g-m .sq-ico{display:none}

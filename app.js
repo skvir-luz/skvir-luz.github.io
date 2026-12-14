@@ -2089,6 +2089,8 @@ window.luzReplace = json => { let d; try { d = JSON.parse(json); } catch (e) { r
 const blankImg = i => { if (i.complete && i.naturalWidth) i.classList.toggle('img-blank', i.naturalWidth <= 4 && i.naturalHeight <= 4); };
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') blankImg(e.target); }, true);
 setTimeout(() => document.querySelectorAll('img').forEach(blankImg), 2500);
+// the small squirrel next to buttons is a background picture: check it the same way
+['f', 'm'].forEach(g => { const t = new Image(); t.onload = () => { if (t.naturalWidth <= 4 && t.naturalHeight <= 4) html.classList.add('sqi-blank-' + g); }; t.src = 'img/squirrel/' + g + '/stand-caring.png'; });
 
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
