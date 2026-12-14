@@ -1805,7 +1805,7 @@ document.addEventListener('click', e => {
     case 'shopBuy': { stop(); const it = SHOP.find(i => i.id === el.dataset.id), H = house(); if (!it || H.own.includes(it.id)) return;
       if ((S.acorns || 0) < it.p) { buddy('curious', `צריך עוד ${it.p - (S.acorns || 0)} בלוטים. כל משימה מהלו"ז מקרבת 🌰`, 'think', true); return; }
       S.acorns -= it.p; H.own.push(it.id); if (it.k === 'wear') H.wear[it.slot] = it.id; else if (it.k === 'deco') H.deco.push(it.id); else { H.room = it.room; shopTab = 'deco'; } save(); SND.ding(); R.house();
-      if (it.k === 'room') celebrate(); $('#hsScene').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (it.k === 'room') celebrate('trophy', 'יש עכשיו ' + it.n + ' חדש בבית! 🏡'); $('#hsScene').scrollIntoView({ behavior: 'smooth', block: 'center' });
       buddy('eureka', it.k === 'wear' ? `תודה! ${it.n} עליי` : it.k === 'deco' ? `תודה! ${it.n} בבית` : `יש לנו ${it.n}! בואי נקשט אותו`.replace('בואי', '{בואי|בוא}'), 'cheer', true); break; }
     case 'shopUse': { stop(); const it = SHOP.find(i => i.id === el.dataset.id), H = house(); if (!it) return;
       if (it.k === 'wear') H.wear[it.slot] = H.wear[it.slot] === it.id ? '' : it.id;
