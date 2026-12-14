@@ -10,7 +10,7 @@ const KEY = 'luz-v1';
 const blank = () => ({ settings: { palette: 0, palMode: 'manual' }, tasks: {}, dump: [], dreams: [], wins: [], treats: { day: [], week: [], month: [] }, points: 0, morning: {}, shabbat: {}, routines: [], rdone: {}, ifthen: [], circle: [], reviews: {}, prizes: [], opened: 0 });
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); }
-const save = () => { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.luzSaved) window.luzSaved(); };
 
 /* ---------- feminine / masculine wording ----------
    Every text in the site can hold {feminine|masculine}; it is resolved on screen

@@ -1,0 +1,96 @@
+/* Sign in (Google or email + password) and keep the data in the account.
+   Optional: without signing in the site works as before, saved only on this device.
+   The data of a signed-in user lives in Firestore at users/<uid> = { data: '<the whole S as JSON>', updated: <ms> }. */
+const CFG = window.SKVIR_FIREBASE;
+const KEY = 'luz-v1', OWNER = 'luz-owner';
+const V = '10.12.2';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const local = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+const meaningful = d => !!d && (Object.values(d.tasks || {}).some(l => l && l.length) || (d.wins || []).length > 0 || (d.acorns || 0) > 0 || (d.dump || []).length > 0);
+const when = ms => { if (!ms) return ''; const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'עכשיו' : m < 60 ? `לפני ${m} דק'` : m < 1440 ? `לפני ${Math.round(m / 60)} שע'` : new Date(ms).toLocaleDateString('he-IL'); };
+const HEB = { 'auth/invalid-email': 'המייל לא נראה תקין', 'auth/missing-password': 'חסרה סיסמה', 'auth/weak-password': 'הסיסמה קצרה מדי (לפחות 6 תווים)',
+  'auth/email-already-in-use': 'כבר יש חשבון עם המייל הזה. {נסי|נסה} "כניסה"', 'auth/invalid-credential': 'המייל או הסיסמה לא נכונים', 'auth/wrong-password': 'הסיסמה לא נכונה',
+  'auth/user-not-found': 'אין חשבון עם המייל הזה. {נסי|נסה} "הרשמה"', 'auth/too-many-requests': 'יותר מדי ניסיונות. {נסי|נסה} שוב בעוד כמה דקות',
+  'auth/network-request-failed': 'אין חיבור לאינטרנט', 'auth/popup-closed-by-user': 'החלון נסגר לפני הכניסה', 'auth/unauthorized-domain': 'הכתובת הזו עוד לא מאושרת ב-Firebase' };
+const errText = e => HEB[e && e.code] || 'משהו השתבש. {נסי|נסה} שוב';
+
+let A = null, user = null, lastSync = 0, state = 'off', msg = '', pushT = 0, busy = false;
+
+function render() { const box = $('#accBox'); if (!box) return; box.dataset.r = 1;
+  if (!CFG) { box.innerHTML = '<p class="note">הכניסה לחשבון עוד לא מחוברת באתר הזה.</p>'; return; }
+  if (state === 'loading') { box.innerHTML = '<p class="note">רגע, בודקים...</p>'; return; }
+  if (user) { box.innerHTML = `<div class="acc-me">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : '<span class="acc-av">👤</span>'}
+      <div><b>${esc(user.displayName || user.email)}</b><span class="note">${esc(user.email || '')}</span></div></div>
+      <p class="acc-st">${state === 'err' ? '⚠️ ' + esc(msg) : busy ? '⏳ שומר...' : `☁️ הכל שמור בחשבון ${lastSync ? '· ' + when(lastSync) : ''}`}</p>
+      <p class="note">{את יכולה|אתה יכול} להיכנס מכל מחשב או טלפון ולראות את אותו לו"ז.</p>
+      <button class="btn small ghost" data-acc="out">יציאה מהחשבון</button>`; return; }
+  box.innerHTML = `<p class="note">אפשר להשתמש בלי להיכנס, ואז הכל נשמר רק במכשיר הזה. עם חשבון: גיבוי אוטומטי, ואותו לו"ז במחשב ובטלפון.</p>
+    <button class="btn fill acc-g" data-acc="google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>
+    <div class="acc-or"><span>או עם מייל</span></div>
+    <form class="acc-form" data-acc-form>
+      <input class="line" type="email" id="accMail" placeholder="מייל" autocomplete="email" dir="ltr" required>
+      <input class="line" type="password" id="accPass" placeholder="סיסמה (לפחות 6 תווים)" autocomplete="current-password" dir="ltr" required>
+      <div class="btns"><button class="btn soft" type="submit" data-acc="in">כניסה</button><button class="btn ghost" type="button" data-acc="up">הרשמה</button><button class="btn ghost small" type="button" data-acc="reset">שכחתי סיסמה</button></div>
+    </form>${msg ? `<p class="acc-msg">${esc(msg)}</p>` : ''}`; }
+
+function say(t) { msg = t; render(); }
+
+/* the dialog when both this device and the account already have data */
+function choose(remote) { return new Promise(res => {
+  const d = document.createElement('div'); d.className = 'acc-dlg';
+  d.innerHTML = `<div class="card"><h3>יש נתונים בשני מקומות</h3><p>בחשבון יש לו"ז ששמרת ${when(remote.updated)}, וגם במכשיר הזה יש נתונים. מה לשמור?</p>
+    <div class="btns"><button class="btn fill" data-k="remote">את מה שבחשבון</button><button class="btn soft" data-k="local">את מה שבמכשיר הזה</button></div>
+    <p class="note">מה שלא {תבחרי|תבחר} יימחק.</p></div>`;
+  d.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; d.remove(); res(b.dataset.k); });
+  document.body.appendChild(d); }); }
+
+async function pull() { const s = await A.getDoc(A.doc(A.db, 'users', user.uid)); return s.exists() ? s.data() : null; }
+async function push() { const d = local(); if (!d || !user) return; busy = true; render();
+  try { await A.setDoc(A.doc(A.db, 'users', user.uid), { data: JSON.stringify(d), updated: d.updated || Date.now() }); lastSync = Date.now(); state = 'ok'; }
+  catch (e) { state = 'err'; msg = 'לא הצלחתי לשמור בחשבון. אנסה שוב בשמירה הבאה'; }
+  busy = false; render(); }
+function apply(remote) { localStorage.setItem(KEY, remote.data); localStorage.setItem(OWNER, user.uid); location.reload(); }
+
+// after signing in: decide whose data stays
+async function settle() { state = 'loading'; render();
+  let remote; try { remote = await pull(); } catch (e) { state = 'err'; msg = 'אין חיבור לחשבון כרגע. הנתונים נשמרים במכשיר'; render(); return; }
+  const mine = local(), owner = localStorage.getItem(OWNER);
+  if (owner && owner !== user.uid) { if (remote) return apply(remote); localStorage.removeItem(KEY); localStorage.setItem(OWNER, user.uid); return location.reload(); }
+  if (!remote) { localStorage.setItem(OWNER, user.uid); state = 'ok'; if (mine) await push(); else render(); return; }
+  if (owner === user.uid) { if ((remote.updated || 0) > ((mine && mine.updated) || 0)) return apply(remote); state = 'ok'; lastSync = Date.now(); if ((mine && mine.updated || 0) > (remote.updated || 0)) await push(); else render(); return; }
+  // first sign-in on this device
+  if (!meaningful(mine)) return apply(remote);
+  const k = await choose(remote); if (k === 'remote') return apply(remote);
+  localStorage.setItem(OWNER, user.uid); await push(); }
+
+// the app calls this after every save
+window.luzSaved = () => { if (!user || localStorage.getItem(OWNER) !== user.uid) return; clearTimeout(pushT); pushT = setTimeout(push, 1500); };
+
+async function start() {
+  if (!CFG) { render(); return; }
+  const [app, auth, fs] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
+  const fa = app.initializeApp(CFG), au = auth.getAuth(fa); au.languageCode = 'he';
+  A = { au, auth, db: fs.getFirestore(fa), doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc };
+  auth.getRedirectResult(au).catch(e => say(errText(e)));
+  auth.onAuthStateChanged(au, u => { user = u; msg = ''; if (u) settle(); else { state = 'off'; render(); } });
+  // coming back to the tab: take newer data from another device
+  document.addEventListener('visibilitychange', async () => { if (document.hidden || !user || localStorage.getItem(OWNER) !== user.uid) return;
+    try { const r = await pull(), m = local(); if (r && (r.updated || 0) > ((m && m.updated) || 0) + 1000) apply(r); } catch (e) {} });
+}
+
+document.addEventListener('click', async e => { const b = e.target.closest('[data-acc]'); if (!b || !A) return; const k = b.dataset.acc; if (k === 'in') return; e.preventDefault();
+  const mail = ($('#accMail') || {}).value?.trim(), pass = ($('#accPass') || {}).value;
+  try {
+    if (k === 'google') { const p = new A.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      try { await A.auth.signInWithPopup(A.au, p); } catch (er) { if (er.code === 'auth/popup-blocked' || er.code === 'auth/operation-not-supported-in-this-environment') await A.auth.signInWithRedirect(A.au, p); else throw er; } }
+    else if (k === 'up') { if (!mail || !pass) return say('{כתבי|כתוב} מייל וסיסמה, ואז "הרשמה"'); await A.auth.createUserWithEmailAndPassword(A.au, mail, pass); }
+    else if (k === 'reset') { if (!mail) return say('{כתבי|כתוב} את המייל שלך למעלה, ואז "שכחתי סיסמה"'); await A.auth.sendPasswordResetEmail(A.au, mail); say('שלחתי מייל עם קישור לסיסמה חדשה 📩'); }
+    else if (k === 'out') { clearTimeout(pushT); await push(); await A.auth.signOut(A.au); localStorage.removeItem(KEY); localStorage.removeItem(OWNER); location.reload(); }
+  } catch (er) { say(errText(er)); } });
+document.addEventListener('submit', async e => { if (!e.target.matches('[data-acc-form]') || !A) return; e.preventDefault();
+  try { await A.auth.signInWithEmailAndPassword(A.au, $('#accMail').value.trim(), $('#accPass').value); } catch (er) { say(errText(er)); } });
+// the settings page is drawn again on every visit
+new MutationObserver(() => { const b = $('#accBox'); if (b && !b.dataset.r) render(); }).observe(document.body, { childList: true, subtree: true });
+
+start().catch(() => { state = 'err'; msg = 'אין חיבור לחשבון כרגע. הנתונים נשמרים במכשיר'; render(); });

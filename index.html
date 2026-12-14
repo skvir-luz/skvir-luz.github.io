@@ -428,6 +428,10 @@
 </template>
 <template id="t-settings">
   <div class="hdr"><div><h1 class="split">הגדרות</h1></div></div>
+  <div class="card acc-card">
+    <h3>החשבון שלי</h3>
+    <div id="accBox"></div>
+  </div>
   <div class="card lrn-card">
     <h3>מה {סקווירי למדה|סקוויר למד} {עלייך|עליך}</h3>
     <div class="note">מתוך מה {שאת עושה|שאתה עושה} באתר: זמנים, שעות, משימות שחוזרות ומה עוזר. הכל נשאר רק בדפדפן הזה, ושום דבר לא משתנה בלי אישור.</div>
@@ -527,5 +531,7 @@
 </dialog>
 
 <script src="app.js"></script>
+<script src="firebase-config.js"></script>
+<script type="module" src="auth.js"></script>
 </body>
 </html>
