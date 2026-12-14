@@ -60,27 +60,68 @@ function choose(remote) { return new Promise(res => {
   d.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; d.remove(); res(b.dataset.k); });
   document.body.appendChild(d); }); }
 
+/* ---------- sync ----------
+   BASE = the account's "updated" stamp that this device last had in hand; SUM = a fingerprint of the content at that moment.
+   - the account changed since BASE  → somebody else (another device) saved: take theirs.
+   - the content here differs from SUM → there is something new here: send it.
+   Saving only checks the account first (in one transaction), so an old device can never write over newer data.
+   While the site is open, changes from another device arrive live, without reloading the page. */
+const BASE = 'luz-base', SUM = 'luz-sum';
+const base = () => +localStorage.getItem(BASE) || 0;
+const body = d => { if (!d) return ''; const c = Object.assign({}, d); delete c.updated; return JSON.stringify(c); };
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return String(h) + ':' + s.length; };
+const dirty = () => { const d = local(); return !!d && hash(body(d)) !== localStorage.getItem(SUM); };
+function mark(updated, dataStr) { localStorage.setItem(BASE, String(updated || 0)); try { localStorage.setItem(SUM, hash(body(JSON.parse(dataStr)))); } catch (e) {} }
+let synced = false, inflight = 0, waiting = null, unsub = null;
+
 async function pull() { const s = await A.getDoc(A.doc(A.db, 'users', user.uid)); return s.exists() ? s.data() : null; }
-async function push() { const d = local(); if (!d || !user) return; busy = true; render();
-  try { await A.setDoc(A.doc(A.db, 'users', user.uid), { data: JSON.stringify(d), updated: d.updated || Date.now() }); lastSync = Date.now(); state = 'ok'; }
-  catch (e) { state = 'err'; msg = 'לא הצלחתי לשמור בחשבון. אנסה שוב בשמירה הבאה'; }
+async function push() { if (!user || !synced || !A) return; const d = local(); if (!d) return;
+  if (!dirty()) { state = 'ok'; render(); return; }
+  busy = true; render(); const data = JSON.stringify(d); let newer = null, up = 0;
+  try { const ref = A.doc(A.db, 'users', user.uid);
+    await A.runTransaction(A.db, async tx => { const s = await tx.get(ref), r = s.exists() ? s.data() : null; newer = null;
+      if (r && (r.updated || 0) > base()) { newer = r; return; }
+      up = Math.max(Date.now(), base() + 1); inflight = up; tx.set(ref, { data, updated: up }); });
+    if (newer) { busy = false; take(newer); return; }
+    mark(up, data); lastSync = Date.now(); state = 'ok'; msg = ''; }
+  catch (e) { state = 'err'; msg = 'לא הצלחתי לשמור בחשבון. אנסה שוב בעוד רגע'; clearTimeout(pushT); pushT = setTimeout(push, 20000); }
   busy = false; render(); }
-function apply(remote) { localStorage.setItem(KEY, remote.data); localStorage.setItem(OWNER, user.uid); location.reload(); }
+// put the account's data on screen. In the middle of something: wait until it is done
+function take(r) { if (busyNow()) { waiting = r; return; } waiting = null;
+  localStorage.setItem(KEY, r.data); localStorage.setItem(OWNER, user.uid); mark(r.updated, r.data); lastSync = Date.now(); state = 'ok';
+  if (window.luzReplace && window.luzReplace(r.data)) render(); else location.reload(); }
+setInterval(() => { if (waiting && !busyNow()) take(waiting); }, 1500);
+function apply(remote) { localStorage.setItem(KEY, remote.data); localStorage.setItem(OWNER, user.uid); mark(remote.updated, remote.data); location.reload(); }
+// live: another device saved
+function listen() { if (unsub || !A.onSnapshot) return;
+  unsub = A.onSnapshot(A.doc(A.db, 'users', user.uid), s => { if (!s.exists() || s.metadata.hasPendingWrites) return; const r = s.data();
+    if ((r.updated || 0) > base() && r.updated !== inflight) take(r); }, () => {}); }
 
 // after signing in: decide whose data stays
 async function settle() { state = 'loading'; render();
   let remote; try { remote = await pull(); } catch (e) { state = 'err'; msg = 'אין חיבור לחשבון כרגע. הנתונים נשמרים במכשיר'; render(); return; }
   const mine = local(), owner = localStorage.getItem(OWNER);
   if (owner && owner !== user.uid) { if (remote) return apply(remote); localStorage.removeItem(KEY); localStorage.setItem(OWNER, user.uid); return location.reload(); }
-  if (!remote) { localStorage.setItem(OWNER, user.uid); state = 'ok'; if (mine) await push(); else render(); return; }
-  if (owner === user.uid) { if ((remote.updated || 0) > ((mine && mine.updated) || 0)) return apply(remote); state = 'ok'; lastSync = Date.now(); if ((mine && mine.updated || 0) > (remote.updated || 0)) await push(); else render(); return; }
+  if (!remote) { localStorage.setItem(OWNER, user.uid); state = 'ok'; if (mine) await pushNow(); else { localStorage.setItem(BASE, '0'); synced = true; listen(); render(); } return; }
+  if (owner === user.uid) { const r = remote.updated || 0;
+    // a device from before this sync method: one last time by date
+    if (!localStorage.getItem(BASE)) { if (r >= ((mine && mine.updated) || 0)) return apply(remote); return pushNow(); }
+    if (r > base()) return apply(remote);               // changed on another device
+    synced = true; listen(); state = 'ok'; lastSync = Date.now(); if (dirty()) await push(); else render(); return; }
   // first sign-in on this device
   if (!meaningful(mine)) return apply(remote);
   const k = await choose(remote); if (k === 'remote') return apply(remote);
-  localStorage.setItem(OWNER, user.uid); await push(); }
+  localStorage.setItem(OWNER, user.uid); await pushNow(); }
+// send this device's data now (forced: the account has nothing newer that should stay)
+async function pushNow() { localStorage.setItem(OWNER, user.uid); localStorage.removeItem(SUM);
+  try { const s = await A.getDoc(A.doc(A.db, 'users', user.uid)); localStorage.setItem(BASE, String(s.exists() ? s.data().updated || 0 : 0)); } catch (e) {}
+  synced = true; listen(); await push(); }
 
 // the app calls this after every save
-window.luzSaved = () => { if (!user || localStorage.getItem(OWNER) !== user.uid) return; clearTimeout(pushT); pushT = setTimeout(push, 1500); };
+window.luzSaved = () => { if (!user || !synced || localStorage.getItem(OWNER) !== user.uid) return; clearTimeout(pushT); pushT = setTimeout(push, 1200); };
+// leaving the page or switching apps: save right away, don't wait
+const flush = () => { if (user && synced && dirty()) { clearTimeout(pushT); push(); } };
+addEventListener('pagehide', flush);
 
 // in the middle of something (an open window, or typing): never reload the page then
 const busyNow = () => !!document.querySelector('dialog[open], .tour.show, .focus.show, .acc-dlg') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
@@ -91,13 +132,14 @@ async function start() {
   if (!CFG) { render(); return; }
   const [app, auth, fs] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
   const fa = app.initializeApp(CFG), au = auth.getAuth(fa); au.languageCode = 'he';
-  A = { au, auth, db: fs.getFirestore(fa), doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, increment: fs.increment, getDocs: fs.getDocs, collection: fs.collection };
+  A = { au, auth, db: fs.getFirestore(fa), doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, increment: fs.increment, getDocs: fs.getDocs, collection: fs.collection, runTransaction: fs.runTransaction, onSnapshot: fs.onSnapshot };
   countVisit();
   auth.getRedirectResult(au).catch(e => say(errText(e)));
   auth.onAuthStateChanged(au, u => { user = u; msg = ''; markMe(); statsAt = 0; renderStats(); if (u) settle().finally(gateDone); else { state = 'off'; render(); } });
   // coming back to the tab: take newer data from another device
-  document.addEventListener('visibilitychange', async () => { if (document.hidden || !user || localStorage.getItem(OWNER) !== user.uid || busyNow()) return;
-    try { const r = await pull(), m = local(); if (r && (r.updated || 0) > ((m && m.updated) || 0) + 1000) apply(r); } catch (e) {} });
+  document.addEventListener('visibilitychange', async () => { if (!user || !synced || localStorage.getItem(OWNER) !== user.uid) return;
+    if (document.hidden) return flush();
+    try { const r = await pull(); if (r && (r.updated || 0) > base()) take(r); else if (dirty()) push(); } catch (e) {} });
 }
 
 document.addEventListener('click', async e => { const b = e.target.closest('[data-acc]'); if (!b) return; const k = b.dataset.acc; if (k === 'in') return; e.preventDefault();
@@ -108,7 +150,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
       try { await A.auth.signInWithPopup(A.au, p); } catch (er) { if (er.code === 'auth/popup-blocked' || er.code === 'auth/operation-not-supported-in-this-environment') await A.auth.signInWithRedirect(A.au, p); else throw er; } }
     else if (k === 'up') { if (!mail || !pass) return say('{כתבי|כתוב} מייל וסיסמה, ואז "הרשמה"'); await A.auth.createUserWithEmailAndPassword(A.au, mail, pass); }
     else if (k === 'reset') { if (!mail) return say('{כתבי|כתוב} את המייל שלך למעלה, ואז "שכחתי סיסמה"'); await A.auth.sendPasswordResetEmail(A.au, mail); say('שלחתי מייל עם קישור לסיסמה חדשה 📩'); }
-    else if (k === 'out') { clearTimeout(pushT); await push(); await A.auth.signOut(A.au); localStorage.removeItem(KEY); localStorage.removeItem(OWNER); localStorage.removeItem('luz-gate'); location.reload(); }
+    else if (k === 'out') { clearTimeout(pushT); await push(); if (unsub) unsub(); synced = false; await A.auth.signOut(A.au); localStorage.removeItem(KEY); localStorage.removeItem(OWNER); localStorage.removeItem(BASE); localStorage.removeItem(SUM); localStorage.removeItem('luz-gate'); location.reload(); }
   } catch (er) { say(errText(er)); } });
 document.addEventListener('submit', async e => { if (!e.target.matches('[data-acc-form]')) return; e.preventDefault();
   if (!(await whenReady())) return;

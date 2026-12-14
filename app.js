@@ -2056,6 +2056,40 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
   else if (a === 'pickToggle') { e.stopPropagation(); pickOpen = !pickOpen; renderNowPick(); }
   else if (a === 'nowGo') { e.stopPropagation(); const li = el.closest('li[data-id]'); if (!li) return; S.current = li.dataset.id; pickOpen = false; save(); SND.pop(); location.hash = '#now'; } }, true);
 
+/* =====================================================================
+   14. how long a task took + data arriving from another device
+   ===================================================================== */
+// time on a task = the timer's seconds, or the time it was the "now" task (each stretch up to 4 hours)
+const MAXSEG = 4 * 3600 * 1000;
+let curSeen = S.current, curAt = (S.current && S.curAt) || Date.now();
+function curCheck() { if (S.current === curSeen) return; const prev = curSeen && taskById(curSeen), n = Date.now();
+  if (prev && !prev.done && n - curAt < MAXSEG) prev.worked = (prev.worked || 0) + (n - curAt);
+  curSeen = S.current; curAt = n; S.curAt = S.current ? n : 0; save(); }
+setInterval(curCheck, 1000);
+const tookMin = t => t.took || (t.spent >= 60 ? Math.round(t.spent / 60) : 0);
+const tookTxt = m => { if (m < 1) return 'פחות מדקה'; if (m < 60) return m + " דק'"; const h = Math.floor(m / 60), r = m % 60;
+  return (h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות') + (r ? ' ו-' + r + " דק'" : ''); };
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="toggle"],[data-act="doneNow"]'); if (!el) return;
+  const li = el.closest('li[data-id]'), id = li ? li.dataset.id : S.current, isNow = el.dataset.act === 'doneNow'; if (!id) return;
+  const n = Date.now(), live = curSeen === id && n - curAt < MAXSEG ? n - curAt : 0;
+  setTimeout(() => { const t = taskById(id); if (!t) return;
+    if (t.done && !t.took) { const ms = Math.max((t.spent || 0) * 1000, (t.worked || 0) + live);
+      if (ms >= 30000) { t.took = Math.max(1, Math.round(ms / 60000)); save(); if (!isNow) render(); }
+      if (t.took && isNow) setTimeout(() => buddy('proud', `לקח לך ${tookTxt(t.took)}${+t.est ? ` (חשבת ${t.est} דק')` : ''} ⏱`, 'thumb', true), 2600); }
+    else if (!t.done && t.took) { delete t.took; save(); } }, 120); }, true);
+const _taskLiTook = taskLi; taskLi = function (t) { const h = _taskLiTook(t), m = t.done && tookMin(t); if (!m) return h;
+  return h.replace('<span class="mv">', `<span class="energy took" title="כמה זמן זה לקח">⏱ ${tookTxt(m)}</span><span class="mv">`); };
+
+// the account sent newer data (another device): show it without reloading the page
+window.luzReplace = json => { let d; try { d = JSON.parse(json); } catch (e) { return false; }
+  S = Object.assign(blank(), d); curSeen = S.current; curAt = (S.current && S.curAt) || Date.now();
+  applyLook(); regender(); render(); return true; };
+
+// an image that a filter on the computer replaced with an empty one: hide it instead of showing a white square
+const blankImg = i => { if (i.complete && i.naturalWidth) i.classList.toggle('img-blank', i.naturalWidth <= 4 && i.naturalHeight <= 4); };
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') blankImg(e.target); }, true);
+setTimeout(() => document.querySelectorAll('img').forEach(blankImg), 2500);
+
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
 applyLook(); setInterval(() => { applyLook(); if ((location.hash || '#now') === '#now' && $('#hoursLeft') && !midAction()) R.now(); }, 60 * 1000);

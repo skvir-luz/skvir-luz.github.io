@@ -954,3 +954,8 @@ html.g-m .sq-ico{background-image:url(img/squirrel/m/stand-caring.png)}
 .stats-t td{padding:6px 4px;border-top:1px solid var(--line);text-align:center}
 .stats-t td:first-child{text-align:start}
 .stats-t b{font-size:20px}
+
+/* how long a done task took */
+.took{background:color-mix(in srgb,var(--c5) 14%,transparent)}
+/* an image that a filter replaced with an empty one */
+img.img-blank{visibility:hidden!important}
