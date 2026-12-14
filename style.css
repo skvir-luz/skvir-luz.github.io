@@ -937,3 +937,5 @@ html.g-m .sq-ico{background-image:url(img/squirrel/m/stand-caring.png)}
 .scr-tip p{margin:4px 0 8px;line-height:1.5}
 .scr-tip .btns{gap:6px}
 .help-card .btns{gap:8px}
+.wel-acc{margin:-4px 0 12px;font-size:15px;color:var(--c5)}
+.wel-acc:empty{display:none}

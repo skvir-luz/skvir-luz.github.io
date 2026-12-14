@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Hebrew daily planner for people with ADHD, with a friendly squirrel companion that guides the day. Plan the morning, pick one task, run a focus timer with background noise, and track routines, dreams and small rewards. Warm watercolor illustrations, soft colors, right-to-left layout.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F7F3EC">
-<link rel="icon" href="img/icon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2"><link rel="apple-touch-icon" href="img/icon-192.png?v=2">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -527,6 +527,7 @@
 <!-- first visit: each user sets her own shifts and city -->
 <dialog id="welcome" aria-labelledby="welT">
   <h2 id="welT">שלום! <span class="hand">{בואי|בוא} נכיר</span></h2>
+  <p class="wel-acc" id="welAcc"></p>
   <div class="field"><label>איך לקרוא לך?</label><input class="line" data-w="name"></div>
   <div class="field"><label>איך לפנות אליי?</label><select class="line" data-w="gender"><option value="f">בלשון נקבה</option><option value="m">בלשון זכר</option></select></div>
   <div class="field"><label>משמרת הבוקר שלך: מ־ עד</label><div class="btns"><input class="line" type="time" data-w="mStart" aria-label="תחילת בוקר"><input class="line" type="time" data-w="mEnd" aria-label="סוף בוקר"></div></div>

@@ -17,7 +17,8 @@ const errText = e => HEB[e && e.code] || 'משהו השתבש. {נסי|נסה} �
 
 let A = null, user = null, lastSync = 0, state = 'off', msg = '', pushT = 0, busy = false;
 
-function render() { document.querySelectorAll('#accBox, #gateAcc').forEach(b => { b.dataset.r = 1; b.innerHTML = view(); }); }
+function render() { document.querySelectorAll('#accBox, #gateAcc').forEach(b => { b.dataset.r = 1; b.innerHTML = view(); });
+  const w = $('#welAcc'); if (w) w.innerHTML = user ? `✓ {מחוברת|מחובר} לחשבון <bdi>${esc(user.email || user.displayName || '')}</bdi>. הלו"ז יישמר בו אוטומטית.` : ''; }
 function view() {
   if (!CFG) return '<p class="note">הכניסה לחשבון עוד לא מחוברת באתר הזה.</p>';
   if (state === 'loading') return '<p class="note">רגע, בודקים...</p>';
