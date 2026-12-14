@@ -939,3 +939,11 @@ html.g-m .sq-ico{background-image:url(img/squirrel/m/stand-caring.png)}
 .help-card .btns{gap:8px}
 .wel-acc{margin:-4px 0 12px;font-size:15px;color:var(--c5)}
 .wel-acc:empty{display:none}
+
+/* "now": choosing the task from today's list */
+.now-pick{margin-top:16px}
+.now-pick .mini-lbl{display:block;margin-bottom:8px}
+.pick-list{display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow:auto;padding:2px}
+.pick-chip{font-size:16px;padding:8px 14px;text-align:start;max-width:100%;white-space:normal}
+.pick-chip .note{font-size:13px}
+.now-go{color:var(--c5)}

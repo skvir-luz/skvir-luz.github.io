@@ -2032,6 +2032,30 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
   else if (a === 'tipsReset') { e.stopPropagation(); S.tips = {}; S.tipsOff = 0; save(); SND.pop(); toast('ההסברים יחזרו בכל מסך'); scrTip(); } }, true);
 $('#intro').addEventListener('cancel', e => { e.preventDefault(); introEnd(false); });
 $('#intro').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') $('#inNext').click(); else if (e.key === 'ArrowRight') $('#inBack').click(); });
+/* =====================================================================
+   13. choosing the task for "now" from today's list
+   ===================================================================== */
+let pickOpen = false;
+function renderNowPick() { const box = $('#nowPick'); if (!box) return;
+  const all = dayTasks(today()), open = all.filter(x => !x.done && x.kind !== 'event').sort(byTime), cur = all.find(x => x.id === S.current && !x.done);
+  if (!open.length) { box.innerHTML = `<p class="note">אין עדיין משימות להיום. <a href="#day">{הוסיפי|הוסף} משימות במסך "היום"</a></p>`; return; }
+  const chips = open.filter(x => !cur || x.id !== cur.id).map(x => `<button class="chip pick-chip" data-act="nowSet" data-id="${x.id}">${x.time ? `<bdi>${x.time}</bdi> · ` : ''}${esc(x.t)}${x.est ? ` <span class="note">${x.est} דק'</span>` : ''}</button>`).join('');
+  if (cur && !pickOpen) { box.innerHTML = open.length > 1 ? `<button class="btn small ghost" data-act="pickToggle">להחליף משימה ▾</button>` : ''; return; }
+  box.innerHTML = `<div class="mini-lbl">${cur ? '{בחרי|בחר} משימה אחרת:' : 'או {בחרי|בחר} בעצמך מהרשימה של היום:'}</div><div class="pick-list">${chips}</div>`; }
+function nowSet(id) { const t = taskById(id); if (!t) return; S.current = id; pickOpen = false; save(); SND.pop();
+  if ($('#nowTask')) { R.now(); const b = $('#nowTask'); b.classList.remove('land'); void b.offsetWidth; b.classList.add('land'); }
+  buddy('proud', '"' + t.t + '" — {בואי|בוא} נתחיל 💪', 'point', true); }
+const _rNowPick = R.now; R.now = function () { _rNowPick(); renderNowPick(); };
+
+/* the "today" list: ▶ sends a task straight to "now" */
+const _taskLiNow = taskLi; taskLi = function (t) { const h = _taskLiNow(t); if (t.done || t.kind === 'event') return h;
+  return h.replace('<button class="btn small ghost" data-act="del"', `<button class="btn small ghost now-go" data-act="nowGo" aria-label="לעשות עכשיו: ${esc(t.t)}" title="לעשות עכשיו">▶</button><button class="btn small ghost" data-act="del"`); };
+
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
+  if (a === 'nowSet') { e.stopPropagation(); nowSet(el.dataset.id); }
+  else if (a === 'pickToggle') { e.stopPropagation(); pickOpen = !pickOpen; renderNowPick(); }
+  else if (a === 'nowGo') { e.stopPropagation(); const li = el.closest('li[data-id]'); if (!li) return; S.current = li.dataset.id; pickOpen = false; save(); SND.pop(); location.hash = '#now'; } }, true);
+
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
 applyLook(); setInterval(() => { applyLook(); if ((location.hash || '#now') === '#now' && $('#hoursLeft') && !midAction()) R.now(); }, 60 * 1000);
