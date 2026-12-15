@@ -991,3 +991,18 @@ html.sqi-blank-f:not(.g-m) .sq-ico,html.sqi-blank-m.g-m .sq-ico{display:none}
 .about-body ul{margin:0;padding-inline-start:20px}
 .about-body li{margin-bottom:6px}
 .about-go{align-self:center;margin-top:14px;min-width:180px}
+
+/* "now" on top of "today" */
+.now-hero .now-task { font-size: clamp(26px, 3.4vw, 40px); }
+.help-more { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+[data-act="helpToggle"].on { background: var(--c4); color: #fff; }
+.more-tools { margin-top: 10px; font-size: 15px; }
+.more-tools > summary { cursor: pointer; color: var(--muted, #8a7f75); list-style: none; display: inline-block; padding: 4px 12px; border-radius: 99px; }
+.more-tools > summary::-webkit-details-marker { display: none; }
+.more-tools > summary::after { content: ' ▾'; }
+.more-tools[open] > summary::after { content: ' ▴'; }
+.more-tools .noise { margin-top: 10px; }
+.tasks li.cur { background: color-mix(in srgb, var(--c4) 14%, transparent); border-radius: 14px; box-shadow: inset 3px 0 0 var(--c4); }
+.tasks li.cur .now-go { opacity: .35; pointer-events: none; }
+.left-n { white-space: nowrap; }
+@media (max-width:860px){ .now-hero + .card .timer{width:120px;height:120px} .now-hero + .card .timer .t{font-size:28px} .now-hero + .card{padding-block:16px} }

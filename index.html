@@ -47,8 +47,7 @@
 <!-- floating bottom bar -->
 <nav class="dock" id="dock" aria-label="ניווט">
   <span class="pill" id="pill" aria-hidden="true"></span>
-  <a href="#now" data-key="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>עכשיו</span></a>
-  <a href="#day" data-key="2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><span>היום</span></a>
+  <a href="#day" data-key="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><span>היום</span></a>
   <a href="#week" data-key="3"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M9 4v17M15 4v17"/></svg><span>השבוע</span></a>
   <a href="#month" data-key="4"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="15" r="1.4"/></svg><span>החודש</span></a>
   <a href="#dreams" data-key="5"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>חלומות</span></a>
@@ -167,21 +166,26 @@
 
 <!-- ============ screens ============ -->
 
-<template id="t-now">
-  <div class="hdr"><div><h1 class="split">מה {את עושה|אתה עושה} עכשיו?</h1><div class="date" data-today></div></div></div>
-  <div class="quote" id="quote"><span class="q-mark">"</span><span id="quoteTxt"></span><button class="btn small ghost" data-act="nextQuote" aria-label="משפט אחר" title="משפט אחר">↻</button><button class="btn small ghost" data-act="quoteHide" aria-label="לא להציג את המשפט הזה" title="לא להציג יותר">✕</button></div>
+<template id="t-day">
+  <div class="hdr"><div><h1 class="split">היום</h1><div class="date" data-today></div></div></div>
   <div class="bento">
-    <div class="card hero span4 tilt">
+    <div class="card hero span4 tilt now-hero">
       <div class="label">עכשיו <span class="hand" id="nowHand">צעד אחד בכל פעם</span></div>
-      <div class="now-task" id="nowTask">עוד לא בחרת משימה</div>
-      <div class="note" id="nowSub">אפשר לבחור מהרשימה של היום, או {שסקווירי תבחר|שסקוויר יבחר} בשבילך</div>
+      <div class="now-task" id="nowTask">עוד לא {בחרת|בחרת} משימה</div>
+      <div class="note" id="nowSub">{לחצי|לחץ} ▶ ליד משימה ברשימה, או {שסקווירי תבחר|שסקוויר יבחר} בשבילך</div>
       <div class="next-step" id="nextStep"></div>
-      <div class="now-pick" id="nowPick"></div>
-      <div class="btns" style="margin-top:20px">
+      <div class="btns" style="margin-top:18px">
         <button class="btn fill" data-act="pick">{תבחרי|תבחר} בשבילי <kbd>P</kbd></button>
-        <button class="btn" data-act="five">רק 5 דקות</button>
-        <button class="btn" data-act="countdown">ספירה לאחור</button>
         <button class="btn" data-act="doneNow">סיימתי!</button>
+        <button class="btn soft" data-act="helpToggle" aria-expanded="false">צריך עזרה?</button>
+      </div>
+      <div class="help-more" id="helpMore" hidden>
+        <div class="btns">
+          <button class="btn soft" data-act="lost">הלכתי לאיבוד</button><button class="btn soft" data-act="breathe">רגע להירגע</button>
+          <button class="btn soft" data-act="weak">יום חלש</button><button class="btn soft" data-act="freed">התפנה לי זמן</button>
+          <button class="btn soft" data-act="move">2 דקות תנועה</button><button class="btn soft" data-act="together"><i class="sq-ico" aria-hidden="true"></i> לעבוד ביחד</button>
+        </div>
+        <div id="helpBox" style="margin-top:14px"></div>
       </div>
     </div>
     <div class="card span2 tilt center">
@@ -192,41 +196,20 @@
         <div class="t" id="timerTxt">25:00</div>
       </div>
       <div class="btns" style="justify-content:center;margin-top:8px">
-        <span class="mini-lbl">דקות:</span><button class="btn small ghost" data-min="5">5</button><button class="btn small ghost" data-min="15">15</button>
+        <button class="btn small ghost" data-min="5">5</button><button class="btn small ghost" data-min="15">15</button>
         <button class="btn small ghost" data-min="25">25</button><button class="btn small ghost" data-min="45">45</button>
         <button class="btn small soft" data-act="timerToggle" id="timerBtn">התחלה</button>
       </div>
-      <div class="noise" data-noise-ui><span class="mini-lbl">רעש רקע:</span>
-        <button class="chip" data-noise="off" aria-label="בלי רעש">🔇</button><button class="chip" data-noise="white">לבן</button><button class="chip" data-noise="pink">ורוד</button>
-        <button class="chip" data-noise="brown">חום</button><button class="chip" data-noise="rain">גשם</button><button class="chip" data-noise="sea">ים</button>
-        <input type="range" min="0" max="100" class="vol" data-noise-vol aria-label="עוצמת הרעש">
-      </div>
+      <details class="more-tools"><summary>עוד</summary>
+        <div class="btns" style="justify-content:center"><button class="btn small" data-act="countdown">ספירה לאחור</button></div>
+        <div class="noise" data-noise-ui><span class="mini-lbl">רעש רקע:</span>
+          <button class="chip" data-noise="off" aria-label="בלי רעש">🔇</button><button class="chip" data-noise="white">לבן</button><button class="chip" data-noise="pink">ורוד</button>
+          <button class="chip" data-noise="brown">חום</button><button class="chip" data-noise="rain">גשם</button><button class="chip" data-noise="sea">ים</button>
+          <input type="range" min="0" max="100" class="vol" data-noise-vol aria-label="עוצמת הרעש">
+        </div>
+      </details>
     </div>
     <div class="card span6 wait-card" id="waitBox" hidden></div>
-    <div class="card span4 tilt"><div class="label">המשמרות של היום</div><div id="shiftBars"></div></div>
-    <div class="card tint4 span2 tilt"><div class="left" id="hoursLeft"></div><div class="note" id="shabbatNow" style="margin-top:6px"></div></div>
-    <div class="card span3 tilt">
-      <div class="label">רגע, צריך עזרה?</div>
-      <div class="btns">
-        <button class="btn soft" data-act="lost">הלכתי לאיבוד</button><button class="btn soft" data-act="breathe">רגע להירגע</button>
-        <button class="btn soft" data-act="weak">יום חלש</button><button class="btn soft" data-act="freed">התפנה לי זמן</button>
-        <button class="btn soft" data-act="move">2 דקות תנועה</button><button class="btn soft" data-act="lowMode" aria-pressed="false">🪫 אין לי כוח</button><button class="btn soft" data-act="together"><i class="sq-ico" aria-hidden="true"></i> לעבוד ביחד</button><button class="btn soft" data-act="dmSuggest">⚡ משהו לאנרגיה</button><button class="btn soft" data-act="share">{לשתף חברה|לשתף חבר}</button>
-      </div>
-      <div id="helpBox" style="margin-top:14px"></div>
-    </div>
-    <div class="span3 sticky-wrap">
-      <div class="sticky">
-        <h3>לזרוק מהראש</h3>
-        <div class="add" style="margin-top:6px"><input class="line" id="dumpIn" placeholder="מה מטריד אותך עכשיו?" aria-label="לזרוק מהראש"><button class="btn small" data-act="dump">הוספה</button></div>
-        <ul id="dumpList"></ul>
-      </div>
-    </div>
-  </div>
-</template>
-
-<template id="t-day">
-  <div class="hdr"><div><h1 class="split">היום</h1><div class="date" data-today></div></div></div>
-  <div class="bento">
     <div class="card span4">
       <div class="sq-tools"><button class="btn soft" data-act="plOpen"><i class="sq-ico" aria-hidden="true"></i> לשפוך הכל מהראש</button><button class="btn soft" data-act="plArrange"><i class="sq-ico" aria-hidden="true"></i> לסדר לי לו"ז לפי שעות</button><button class="btn soft" data-act="lowMode" aria-pressed="false">🪫 אין לי כוח</button><button class="btn soft" data-act="closeOpen">🌙 סגירת יום</button><a id="acornCount" href="#house" title="לבית של הסנאי"></a></div>
       <div id="learnBox" class="lrn-box"></div>
@@ -253,6 +236,11 @@
     </div>
     <div class="span2 stack">
       <div class="card tint4"><div class="label">הפינוק של היום</div><div id="todayTreat" class="hand big">עוד לא נבחר</div></div>
+      <div class="sticky-wrap"><div class="sticky">
+        <h3>לזרוק מהראש</h3>
+        <div class="add" style="margin-top:6px"><input class="line" id="dumpIn" placeholder="מה מטריד אותך עכשיו?" aria-label="לזרוק מהראש"><button class="btn small" data-act="dump">הוספה</button></div>
+        <ul id="dumpList"></ul>
+      </div></div>
       <div class="card">
         <div class="shift-h" style="justify-content:space-between"><h3>שגרות קבועות</h3><span class="ring" id="rRing"></span></div>
         <div class="note">מתאפסות כל יום בחצות · ★ = חובה</div>
@@ -552,8 +540,7 @@
     <p>{הסנאית שמלווה אותך|הסנאי שמלווה אותך} בכל מסך: {מעודדת, מזכירה, שמחה|מעודד, מזכיר, שמח} איתך כשמסיימים, ולא {שופטת|שופט} כשקשה.</p>
     <h3>מה יש באתר</h3>
     <ul>
-      <li><b>עכשיו:</b> משימה אחת בלבד על המסך. בוחרים מהרשימה (או {שסקווירי בוחרת|שסקוויר בוחר}), מפעילים טיימר, ומתחילים. כשקשה יש כפתורי עזרה: "הלכתי לאיבוד", "יום חלש", "רגע להירגע".</li>
-      <li><b>היום:</b> כל המשימות של היום, מחולקות לבוקר, לערב ול"סל" של משימות בלי זמן. אפשר לפרק משימה גדולה לשלבים קטנים, לסדר לו"ז לפי שעות, ו"לשפוך הכל מהראש" כשיש עומס.</li>
+      <li><b>היום:</b> למעלה המשימה של עכשיו והטיימר, ולמטה כל המשימות של היום. לוחצים ▶ ליד משימה, והיא עולה למעלה. כשקשה, "צריך עזרה?" פותח כפתורי עזרה. אפשר לפרק משימה גדולה לשלבים, לסדר לו"ז לפי שעות, ו"לשפוך הכל מהראש" כשיש עומס.</li>
       <li><b>השבוע והחודש:</b> תמונה רחבה ותכנון קדימה.</li>
       <li><b>בוקר:</b> שגרת בוקר קבועה שמתמלאת לבד כל יום.</li>
       <li><b>חלומות:</b> מטרות גדולות, מפורקות לצעדים קטנים.</li>

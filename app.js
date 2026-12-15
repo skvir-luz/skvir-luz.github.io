@@ -349,22 +349,23 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest('.btn
 /* ---------- screens ---------- */
 let wkOff = 0, moOff = 0;
 const hm = m => Math.floor(m / 60) + ':' + pad(m % 60);
+const HL = (s = '#hoursLeft') => $(s) || document.createElement('div');   // parts of "now" that may not be on the screen
 const R = {
   now() {
     const t = dayTasks(today()), open = t.filter(x => !x.done), cur = t.find(x => x.id === S.current && !x.done);
     if (cur) { $('#nowTask').textContent = cur.t; $('#nowSub').textContent = 'אפשר להתחיל בטיימר, אפילו רק ל־5 דקות'; }
     const sh = shiftNow();
-    if (!sh) $('#hoursLeft').innerHTML = 'כדי לראות כמה זמן נשאר — {הגדירי|הגדר} שעות משמרת <a href="#settings">בהגדרות</a>';
+    if (!sh) HL().innerHTML = 'כדי לראות כמה זמן נשאר — {הגדירי|הגדר} שעות משמרת <a href="#settings">בהגדרות</a>';
     else if (sh.state === 'in') { const planned = open.filter(x => (x.shift || 'm') === sh.id).reduce((s, x) => s + (+x.est || 0), 0), free = Math.max(0, sh.left - planned);
-      $('#hoursLeft').innerHTML = `נשארו במשמרת ה${sh.name} <b>${hm(sh.left)}</b>` + (planned ? `<span class="note">${hm(planned)} מתוכננות · ${hm(free)} פנויות</span>` : ''); }
-    else if (sh.state === 'before') $('#hoursLeft').innerHTML = `משמרת ה${sh.name} מתחילה בעוד <b>${hm(sh.until)}</b>` + (sh.id === 'e' ? 'זמן להפסקה 💛' : '');
-    else $('#hoursLeft').innerHTML = 'סיימת את היום <b>💛</b>מחר {ממשיכה|ממשיך}';
+      HL().innerHTML = `נשארו במשמרת ה${sh.name} <b>${hm(sh.left)}</b>` + (planned ? `<span class="note">${hm(planned)} מתוכננות · ${hm(free)} פנויות</span>` : ''); }
+    else if (sh.state === 'before') HL().innerHTML = `משמרת ה${sh.name} מתחילה בעוד <b>${hm(sh.until)}</b>` + (sh.id === 'e' ? 'זמן להפסקה 💛' : '');
+    else HL().innerHTML = 'סיימת את היום <b>💛</b>מחר {ממשיכה|ממשיך}';
     if (today().getDay() >= 4 && S.settings.city) shabbatTimes(fridayOf(today())).then(r => { const e = $('#shabbatNow'); if (r && r.in && e) e.textContent = `🕯️ הדלקת נרות ביום שישי: ${r.in}`; });
     const st = S.settings, bar = (id, icon, nm, a, b) => { const l = t.filter(x => (x.shift || 'm') === id), d = l.filter(x => x.done).length, p = l.length ? Math.round(d / l.length * 100) : 0;
       return `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:16px"><b>${icon} ${nm}</b><span class="note">${a ? '<bdi dir="ltr">' + a + '–' + (b || '') + '</bdi> · ' : ''}${l.length ? d + ' מתוך ' + l.length : 'אין משימות'}</span></div><div class="track"><i data-w="${p}" style="width:0;background:${id === 'm' ? 'var(--c2)' : 'var(--c4)'}"></i></div></div>`; };
-    $('#shiftBars').innerHTML = bar('m', '☀️', 'בוקר', st.mStart, st.mEnd) + bar('e', '🌙', 'ערב', st.eStart, st.eEnd);
+    HL('#shiftBars').innerHTML = bar('m', '☀️', 'בוקר', st.mStart, st.mEnd) + bar('e', '🌙', 'ערב', st.eStart, st.eEnd);
     setTimeout(() => $$('#shiftBars i').forEach(i => i.style.width = i.dataset.w + '%'), 400);
-    $('#dumpList').innerHTML = S.dump.map((d, i) => `<li>${esc(d)} <button class="btn small ghost" data-act="undump" data-i="${i}" aria-label="הסרה">✕</button></li>`).join('');
+    HL('#dumpList').innerHTML = S.dump.map((d, i) => `<li>${esc(d)} <button class="btn small ghost" data-act="undump" data-i="${i}" aria-label="הסרה">✕</button></li>`).join('');
     drawTimer();
   },
   day() {
@@ -432,13 +433,13 @@ const R = {
 /* ---------- router with a cinematic change ---------- */
 let first = true;
 function render() {
-  const name = (location.hash || '#now').slice(1), tpl = $('#t-' + name) || $('#t-now');
+  let name = (location.hash || '#day').slice(1); if (name === 'now') name = 'day'; const tpl = $('#t-' + name) || $('#t-day');
   $('#page').innerHTML = ''; $('#page').appendChild(tpl.content.cloneNode(true));
   $$('[data-today]').forEach(e => e.textContent = dateLine(today()));
   $$('#page h1.split').forEach(splitText);
   $$('#dock a').forEach(a => { const on = a.getAttribute('href') === '#' + name; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
 
-  (R[name] || R.now)(); addTicker(); scrollTo(0, 0); html.classList.remove('dock-away'); stagger(); movePill(); if (typeof onScroll === 'function') requestAnimationFrame(onScroll);
+  (R[name] || R.day)(); addTicker(); scrollTo(0, 0); html.classList.remove('dock-away'); stagger(); movePill(); if (typeof onScroll === 'function') requestAnimationFrame(onScroll);
   if (!first) { $('#page').focus({ preventScroll: true }); if (SAY.screen[name] && Math.random() < .5) buddy('curious', rnd(SAY.screen[name]), rnd(['point', 'wave', 'think'])); }
   first = false;
 }
@@ -530,7 +531,7 @@ document.addEventListener('keydown', e => {
   if (typing || e.ctrlKey || e.metaKey || e.altKey || $('dialog[open]')) return;
   const k = e.key.toLowerCase(), code = e.code;
   const go = h => { location.hash = h; };
-  if ('1234567890'.includes(e.key) && e.key.length === 1) return go(['#memory', '#now', '#day', '#week', '#month', '#dreams', '#morning', '#review', '#treats', '#settings'][+e.key]);
+  if ('1234567890'.includes(e.key) && e.key.length === 1) return go(['#memory', '#day', '#day', '#week', '#month', '#dreams', '#morning', '#review', '#treats', '#settings'][+e.key]);
   if (code === 'KeyN') { e.preventDefault(); if ($('#taskIn')) $('#taskIn').focus(); else { go('#day'); setTimeout(() => $('#taskIn') && $('#taskIn').focus(), 800); } return; }
   if (code === 'KeyP') return $('[data-act=pick]') ? $('[data-act=pick]').click() : (go('#now'), setTimeout(() => $('[data-act=pick]') && $('[data-act=pick]').click(), 800));
   if (code === 'KeyF') return $('#focus.show') ? closeFocus() : openFocus();
@@ -680,7 +681,7 @@ function renderIf() {
 function dayChar() { const all = dayTasks(today()), d = all.filter(x => x.done).length, el = $('#ckChar'); if (!el) return;
   const n = all.length ? Math.round(d / all.length * 3) : 0, was = +(el.dataset.n || 0); ticks(el, n); el.dataset.n = n; if (n === 3 && was < 3) act(el, 'jump'); }
 const _day = R.day; R.day = function () { _day();
-  const c = $('#page .bento > .card.span4'); if (c && !$('#ckChar')) c.insertAdjacentHTML('afterbegin', charHTML('checklist', 'peek play').replace('class="ch', 'id="ckChar" class="ch'));
+  const c = $('#dayTasksM') && $('#dayTasksM').closest('.card'); if (c && !$('#ckChar')) c.insertAdjacentHTML('afterbegin', charHTML('checklist', 'peek play').replace('class="ch', 'id="ckChar" class="ch'));
   const rc = $('#routineList'); if (rc && !$('#rChar')) $('#rRing').insertAdjacentHTML('afterend', charHTML('planner', 'inline play').replace('class="ch', 'id="rChar" class="ch'));
   const ic = $('#ifList'); if (ic && !$('#ifChar')) ic.closest('.card').insertAdjacentHTML('afterbegin', charHTML('bulb', 'peek play').replace('class="ch', 'id="ifChar" class="ch'));
   initChars($('#page')); renderRoutines(); renderIf(); dayChar(); };
@@ -1253,15 +1254,15 @@ const _memory2 = R.memory; R.memory = function () { _memory2(); renderEv(); };
 const TOUR = [
   { sel: '#brain', top: true, t: 'שלום! אני {סקווירי|סקוויר}', p: 'אני {מלווה|מלווה} אותך בכל האתר: {מעודדת, מזכירה וחוגגת|מעודד, מזכיר וחוגג} איתך. אפשר ללחוץ עליי, ואני {זזה|זז}.', f: 'caring', m: 'wave' },
   { sel: '#dock', t: 'כאן {עוברת|עובר} בין המסכים', p: 'כאן מופיעים המסכים העיקריים. בהגדרות {אפשר לבחור|אפשר לבחור} אילו מסכים יופיעו, ובמקלדת: המקשים 1–9 ו־0.', f: 'curious', m: 'point' },
-  { sel: '#page .hero', top: true, t: 'המסך הכי חשוב: "עכשיו"', p: '{בחרי|בחר} משימה אחת בלבד. לא {יודעת|יודע} מה? "{תבחרי|תבחר} בשבילי" (או המקש P), ואני {בוחרת|בוחר}. כשגמרת — "סיימתי!".', f: 'focused', m: 'point' },
+  { sel: '#page .hero', top: true, t: 'למעלה: מה עושים עכשיו', p: '{לחצי|לחץ} ▶ ליד משימה ברשימה, והיא עולה לכאן. לא {יודעת|יודע} מה? "{תבחרי|תבחר} בשבילי" (או המקש P), ואני {בוחרת|בוחר}. כשגמרת — "סיימתי!".', f: 'focused', m: 'point' },
   { sel: '#timer', card: true, t: 'טיימר ורעש רקע', p: '{בחרי|בחר} כמה דקות {ולחצי|ולחץ} "התחלה". מתחת יש רעש רקע לריכוז: לבן, ורוד, חום, גשם או ים.', f: 'focused', m: 'thumb' },
-  { sel: '#page [data-act=lost]', card: true, t: 'כשקשה', p: '"הלכתי לאיבוד", "יום חלש", "רגע להירגע", "2 דקות תנועה" — לחיצה אחת, ואני {עוזרת|עוזר}.', f: 'empathetic', m: 'heart' },
+  { sel: '#page [data-act=helpToggle]', t: 'כשקשה', p: '"הלכתי לאיבוד", "יום חלש", "רגע להירגע", "2 דקות תנועה" — לחיצה אחת, ואני {עוזרת|עוזר}.', f: 'empathetic', m: 'heart' },
   { sel: '.quick', top: true, t: 'מיקוד, צלילים ועזרה', p: 'מצב מיקוד (F) משאיר רק את המשימה ואת הטיימר. הכפתור "?" פותח את קיצורי המקלדת, ומשם אפשר להתחיל את הסיור הזה שוב.', f: 'curious', m: 'think' },
   { sel: '#dock a[href="#treats"]', t: 'נקודות ופינוקים', p: 'על כל משימה {את מקבלת|אתה מקבל} נקודות. כל 50 נקודות נפתחת מגירת ההפתעה עם פינוק. כדאי לכתוב שם פינוקים {שאת אוהבת|שאתה אוהב}.', f: 'eureka', m: 'cheer' },
   { sel: '#dock a[href="#day"]', t: '{מתחילה|מתחיל}?', p: 'הצעד הראשון: להוסיף כמה משימות במסך "היום", או לעשות תכנון בוקר של 5 דקות.', f: 'proud', m: 'jump', last: true }
 ];
 let tourI = -1;
-function startTour() { $$('dialog[open]').forEach(d => d.close()); if (location.hash && location.hash !== '#now') { location.hash = '#now'; setTimeout(startTour, 900); return; }
+function startTour() { $$('dialog[open]').forEach(d => d.close()); if (!$('#nowTask')) { location.hash = '#day'; setTimeout(startTour, 900); return; }
   tourI = 0; $('#tour').classList.add('show'); tourShow(); }
 function tourShow() {
   const s = TOUR[tourI]; let el = $(s.sel); if (!el) return tourGo(1); if (s.card) el = el.closest('.card') || el;
@@ -1351,7 +1352,7 @@ setInterval(() => { if (!welcomed() || document.hidden) return; const end = toMi
 dayOpen(); $('#welcomeGo').addEventListener('click', () => setTimeout(dayOpen, 600));
 
 /* ---------- the bottom bar shows only the screens the user picked (5 main ones at first) ---------- */
-const DOCK_DEF = ['now', 'day', 'week', 'morning', 'treats'];
+const DOCK_DEF = ['day', 'week', 'morning', 'treats'];
 const dockList = () => Array.isArray(S.settings.dock) ? S.settings.dock : DOCK_DEF;
 function applyDock() { const on = dockList();
   $$('#dock a').forEach(a => { const n = a.getAttribute('href').slice(1); a.hidden = !(n === 'settings' || on.includes(n)); });
@@ -2006,8 +2007,7 @@ function introEnd(tour) { $('#intro').close(); S.toured = 1; save();
 
 /* one short explanation the first time each screen is opened */
 const TIPS = {
-  now: ['point', 'זה המסך של "עכשיו"', '{בחרי|בחר} משימה אחת ו{התחילי|התחל} טיימר. כשקשה, הכפתורים למטה עוזרים: "הלכתי לאיבוד", "יום חלש", "רגע להירגע".'],
-  day: ['thumb', 'זה המסך של "היום"', '{כתבי|כתוב} משימה {ולחצי|ולחץ} Enter. אפשר להוסיף שעה וכמה זמן זה ייקח, ואני {בונה|בונה} מזה לו"ז. למטה: שגרות, אתגר 21 יום ו"אם… אז…".'],
+  day: ['thumb', 'זה המסך של "היום"', 'למעלה: המשימה של עכשיו והטיימר. למטה: כל המשימות של היום. {כתבי|כתוב} משימה {ולחצי|ולחץ} Enter, ו▶ ליד משימה מעלה אותה ל"עכשיו".'],
   week: ['stand-curious', 'זה המסך של "השבוע"', 'כל הימים של השבוע במבט אחד. לחיצה על יום פותחת אותו להוספת משימות ואירועים.'],
   month: ['stand-curious', 'זה המסך של "החודש"', 'לוח החודש, ואבני הדרך: לאן כל חלום יגיע עד סוף החודש.'],
   dreams: ['heart', 'כאן גרים החלומות', '{כתבי|כתוב} חלום {וחלקי|וחלק} אותו לצעדים קטנים. כל צעד מגדל את הצמח שלו 🌱'],
@@ -2018,7 +2018,7 @@ const TIPS = {
   memory: ['think', 'הזיכרון שלך', '{רשמי|רשום} איפה דברים נמצאים, {והוסיפי|והוסף} תזכורות עם תמונה או לפי אירוע ("כשאני {יוצאת|יוצא} מהבית…").'],
   settings: ['stand-proud', 'ההגדרות', 'כאן {משנה|משנה} שם, משמרות, מראה וצלילים, {מתחברת|מתחבר} לחשבון, ו{רואה|רואה} מה למדתי {עלייך|עליך}. ההסבר על האתר נמצא כאן תמיד.']
 };
-function scrTip() { const name = (location.hash || '#now').slice(1), T = TIPS[name], pg = $('#page');
+function scrTip() { const name = (location.hash || '#day').slice(1).replace(/^now$/, 'day'), T = TIPS[name], pg = $('#page');
   if (!T || !S.toured || S.tipsOff || (S.tips || {})[name] || !pg || $('.scr-tip', pg) || $('#intro').open || $('#welcome').open || $('#gate').open) return;
   const hd = $('.hdr', pg); (hd || pg).insertAdjacentHTML(hd ? 'afterend' : 'afterbegin', `<div class="scr-tip" data-tip="${name}">${sqMini(T[0], '', 74)}<div><b>${T[1]}</b><p>${T[2]}</p>
     <div class="btns"><button class="btn small fill" data-act="tipOk">הבנתי</button><button class="btn small ghost" data-act="tipsOff">בלי הסברים</button></div></div></div>`); }
@@ -2058,7 +2058,7 @@ const _taskLiNow = taskLi; taskLi = function (t) { const h = _taskLiNow(t); if (
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
   if (a === 'nowSet') { e.stopPropagation(); nowSet(el.dataset.id); }
   else if (a === 'pickToggle') { e.stopPropagation(); pickOpen = !pickOpen; renderNowPick(); }
-  else if (a === 'nowGo') { e.stopPropagation(); const li = el.closest('li[data-id]'); if (!li) return; S.current = li.dataset.id; pickOpen = false; save(); SND.pop(); location.hash = '#now'; } }, true);
+  else if (a === 'nowGo') { e.stopPropagation(); const li = el.closest('li[data-id]'); if (!li) return; nowSet(li.dataset.id); if ($('#nowTask')) scrollTo({ top: 0, behavior: 'smooth' }); else location.hash = '#day'; } }, true);
 
 /* =====================================================================
    14. how long a task took + data arriving from another device
@@ -2151,9 +2151,28 @@ $('#about').addEventListener('cancel', e => { e.preventDefault(); aboutDone(); }
 document.addEventListener('click', e => { const el = e.target.closest('[data-act="aboutGo"],[data-act="aboutOpen"]'); if (!el) return; e.stopPropagation();
   if (el.dataset.act === 'aboutGo') aboutDone(); else { const d = $('#about'); d.showModal(); d.querySelector('.about-body').scrollTop = 0; } }, true);
 
+/* =====================================================================
+   17. "now" and "today" are one screen: the task of now on top, the list below
+   ===================================================================== */
+let dayDraw = false;
+const _rNowOne = R.now, _rDayOne = R.day;
+function markCur() { $$('.tasks li[data-id]').forEach(li => li.classList.toggle('cur', li.dataset.id === S.current)); }
+function shiftLeft() { const sh = shiftNow(); if (!sh || sh.state !== 'in') return; const e = $(sh.id === 'e' ? '#eHours' : '#mHours');
+  if (e && !e.querySelector('.left-n')) e.insertAdjacentHTML('beforeend', ` <span class="left-n">· נשארו <b>${hm(sh.left)}</b></span>`); }
+R.day = function () { dayDraw = true;
+  try { if ($('#nowTask')) _rNowOne(); _rDayOne(); } finally { dayDraw = false; }
+  markCur(); shiftLeft(); };
+// old code that asks to redraw "now" redraws the whole screen, so the list stays in step
+R.now = function () { if (!dayDraw && $('#dayTasksM')) return R.day(); _rNowOne(); markCur(); };
+// a user who kept "now" in the bottom bar gets "today" in its place
+if (Array.isArray(S.settings.dock) && S.settings.dock.includes('now')) {
+  S.settings.dock = [...new Set(S.settings.dock.map(n => n === 'now' ? 'day' : n))]; save(); applyDock(); }
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="helpToggle"]'); if (!el) return; e.stopPropagation();
+  const box = $('#helpMore'); if (!box) return; box.hidden = !box.hidden; el.setAttribute('aria-expanded', !box.hidden); el.classList.toggle('on', !box.hidden); SND.pop(); }, true);
+
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
-applyLook(); setInterval(() => { applyLook(); if ((location.hash || '#now') === '#now' && $('#hoursLeft') && !midAction()) R.now(); }, 60 * 1000);
+applyLook(); setInterval(() => { applyLook(); if ($('#nowTask') && !midAction()) R.day(); }, 60 * 1000);
 idle(); render();
 if (document.fonts) document.fonts.ready.then(movePill);
 if (!welcome() && !greeted) setTimeout(() => buddy('caring', (S.settings.name ? 'היי ' + S.settings.name + '! ' : '') + rnd(SAY.hi), 'wave'), 900);
