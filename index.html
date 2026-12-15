@@ -183,7 +183,7 @@
         <div class="btns">
           <button class="btn soft" data-act="lost">הלכתי לאיבוד</button><button class="btn soft" data-act="breathe">רגע להירגע</button>
           <button class="btn soft" data-act="weak">יום חלש</button><button class="btn soft" data-act="freed">התפנה לי זמן</button>
-          <button class="btn soft" data-act="move">2 דקות תנועה</button><button class="btn soft" data-act="together"><i class="sq-ico" aria-hidden="true"></i> לעבוד ביחד</button>
+          <button class="btn soft" data-act="move">2 דקות תנועה</button><button class="btn soft" data-act="lowMode" aria-pressed="false">🪫 אין לי כוח</button><button class="btn soft" data-act="together"><i class="sq-ico" aria-hidden="true"></i> לעבוד ביחד</button>
         </div>
         <div id="helpBox" style="margin-top:14px"></div>
       </div>
@@ -211,7 +211,23 @@
     </div>
     <div class="card span6 wait-card" id="waitBox" hidden></div>
     <div class="card span4">
-      <div class="sq-tools"><button class="btn soft" data-act="plOpen"><i class="sq-ico" aria-hidden="true"></i> לשפוך הכל מהראש</button><button class="btn soft" data-act="plArrange"><i class="sq-ico" aria-hidden="true"></i> לסדר לי לו"ז לפי שעות</button><button class="btn soft" data-act="lowMode" aria-pressed="false">🪫 אין לי כוח</button><button class="btn soft" data-act="closeOpen">🌙 סגירת יום</button><a id="acornCount" href="#house" title="לבית של הסנאי"></a></div>
+      <div class="add quick-add">
+        <input class="line" id="taskIn" placeholder="משימה חדשה… (N)" aria-label="משימה חדשה">
+        <button class="btn fill" data-act="addTask">הוספה</button>
+      </div>
+      <details class="more-tools add-more"><summary>עוד פרטים</summary>
+        <div class="add-form">
+          <label class="af"><span>שעה</span><input class="line" type="time" id="taskTime"></label>
+          <label class="af"><span>משמרת</span><select class="line" id="taskShift"><option value="m">בוקר</option><option value="e">ערב</option><option value="b">🧺 סל המשימות</option></select></label>
+          <label class="af"><span>כמה דקות?</span><input class="line" id="taskEst" type="number" min="5" step="5" placeholder="15"></label>
+          <label class="af"><span>סוג הזמן</span><select class="line" id="taskCat"><option value="sell">למכירה</option><option value="others">לאחרים</option><option value="me">לעצמי</option><option value="free">לא מכוון</option></select></label>
+          <label class="af"><span>אנרגיה</span><select class="line" id="taskEnergy"><option value="">לא משנה</option><option>🔋 נמוכה</option><option>🔋🔋 בינונית</option><option>🔋🔋🔋 גבוהה</option></select></label>
+        </div>
+        <div class="legend" style="margin-top:12px">
+          <span><i class="dot cat-sell"></i>למכירה</span><span><i class="dot cat-others"></i>לאחרים</span><span><i class="dot cat-me"></i>לעצמי</span><span><i class="dot cat-free"></i>לא מכוון</span>
+        </div>
+      </details>
+      <div class="sq-tools"><button class="btn soft" data-act="plOpen"><i class="sq-ico" aria-hidden="true"></i> לשפוך הכל מהראש</button><button class="btn small ghost" data-act="toolsToggle" aria-expanded="false">עוד כלים ▾</button><span class="tools-more" hidden><button class="btn soft" data-act="plArrange"><i class="sq-ico" aria-hidden="true"></i> לסדר לי לו"ז לפי שעות</button><button class="btn soft" data-act="closeOpen">🌙 סגירת יום</button></span></div>
       <div id="learnBox" class="lrn-box"></div>
       <div id="planTL"></div>
       <div class="shift-h"><h2>☀️ בוקר</h2><span class="note" id="mHours"></span></div>
@@ -220,19 +236,6 @@
       <ul class="tasks" id="dayTasksE"></ul>
       <div class="shift-h" style="margin-top:24px"><h2>🧺 סל המשימות</h2><span class="note">מה שלא {הספקת|הספקת} עובר לכאן בסוף היום</span></div>
       <ul class="tasks" id="dayTasksB"></ul>
-      <hr class="pen">
-      <div class="add add-form">
-        <label class="af wide"><span>משימה חדשה</span><input class="line" id="taskIn" placeholder="מה צריך לעשות? (N)"></label>
-        <label class="af"><span>שעה <em>(לא חובה)</em></span><input class="line" type="time" id="taskTime"></label>
-        <label class="af"><span>משמרת</span><select class="line" id="taskShift"><option value="m">בוקר</option><option value="e">ערב</option><option value="b">🧺 סל המשימות</option></select></label>
-        <label class="af"><span>סוג הזמן</span><select class="line" id="taskCat"><option value="sell">למכירה</option><option value="others">לאחרים</option><option value="me">לעצמי</option><option value="free">לא מכוון</option></select></label>
-        <label class="af"><span>כמה אנרגיה צריך?</span><select class="line" id="taskEnergy"><option value="">לא משנה</option><option>🔋 נמוכה</option><option>🔋🔋 בינונית</option><option>🔋🔋🔋 גבוהה</option></select></label>
-        <label class="af"><span>כמה דקות? <em>(הערכה)</em></span><input class="line" id="taskEst" type="number" min="5" step="5" placeholder="15"></label>
-        <button class="btn fill" data-act="addTask">הוספה</button>
-      </div>
-      <div class="legend" style="margin-top:14px">
-        <span><i class="dot cat-sell"></i>למכירה</span><span><i class="dot cat-others"></i>לאחרים</span><span><i class="dot cat-me"></i>לעצמי</span><span><i class="dot cat-free"></i>לא מכוון</span>
-      </div>
     </div>
     <div class="span2 stack">
       <div class="card tint4"><div class="label">הפינוק של היום</div><div id="todayTreat" class="hand big">עוד לא נבחר</div></div>

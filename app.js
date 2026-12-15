@@ -2170,6 +2170,10 @@ if (Array.isArray(S.settings.dock) && S.settings.dock.includes('now')) {
 document.addEventListener('click', e => { const el = e.target.closest('[data-act="helpToggle"]'); if (!el) return; e.stopPropagation();
   const box = $('#helpMore'); if (!box) return; box.hidden = !box.hidden; el.setAttribute('aria-expanded', !box.hidden); el.classList.toggle('on', !box.hidden); SND.pop(); }, true);
 
+// "עוד כלים" over the list of today
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="toolsToggle"]'); if (!el) return; e.stopPropagation();
+  const box = el.parentElement.querySelector('.tools-more'); if (!box) return; box.hidden = !box.hidden; el.setAttribute('aria-expanded', !box.hidden); el.textContent = box.hidden ? 'עוד כלים ▾' : 'פחות ▴'; SND.pop(); }, true);
+
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
 applyLook(); setInterval(() => { applyLook(); if ($('#nowTask') && !midAction()) R.day(); }, 60 * 1000);

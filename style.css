@@ -1006,3 +1006,11 @@ html.sqi-blank-f:not(.g-m) .sq-ico,html.sqi-blank-m.g-m .sq-ico{display:none}
 .tasks li.cur .now-go { opacity: .35; pointer-events: none; }
 .left-n { white-space: nowrap; }
 @media (max-width:860px){ .now-hero + .card .timer{width:120px;height:120px} .now-hero + .card .timer .t{font-size:28px} .now-hero + .card{padding-block:16px} }
+/* adding a task: one line, the rest under "עוד פרטים" */
+.quick-add { display: flex; gap: 10px; align-items: center; }
+.quick-add .line { flex: 1; min-width: 0; font-size: 18px; }
+.add-more { margin: 6px 0 14px; }
+.add-more .add-form { margin-top: 10px; }
+.tools-more { display: contents; }
+.tools-more[hidden] { display: none; }
+[data-act="toolsToggle"][aria-expanded="true"] { background: var(--line); }
