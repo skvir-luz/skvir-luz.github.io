@@ -393,16 +393,16 @@
 </template>
 
 <template id="t-treats">
-  <div class="hdr"><div><h1 class="split">פינוקים</h1><div class="date">כל משימה = בלוט 🌰. בבלוטים {קונה|קונה} פינוקים {שבחרת|שבחרת} לעצמך.</div></div></div>
+  <div class="hdr"><div><h1 class="split">פינוקים</h1><div class="date">כל משימה = בלוט. בבלוטים {קונה|קונה} פינוקים {שבחרת|שבחרת} לעצמך.</div></div></div>
   <div class="bento">
     <div class="card accent span2 tr-wallet"><div class="label">הבלוטים שלי</div><div class="bignum" id="trAcorns">0</div><div class="tr-goal" id="trGoal"></div></div>
     <div class="card span4"><h3>קניתי לאחרונה</h3><ul class="tr-log" id="trLog"></ul></div>
     <div class="card span2 tr-card"><h3>פינוקים קטנים</h3><div class="note">כמה דקות: קפה, שיר, הליכה קצרה</div><ul class="tasks tr-list" data-treats="day"></ul>
-      <div class="add tr-add"><input class="line" data-tin="day" placeholder="קפה טוב…" aria-label="פינוקים קטנים: פינוק חדש"><label class="tr-p" title="כמה בלוטים זה עולה">🌰<input class="line" type="number" min="1" max="999" data-tp="day" value="10" aria-label="מחיר בבלוטים"></label><button class="btn small" data-act="trAdd" data-k="day">הוספה</button></div></div>
+      <div class="add tr-add"><input class="line" data-tin="day" placeholder="קפה טוב…" aria-label="פינוקים קטנים: פינוק חדש"><label class="tr-p" title="כמה בלוטים זה עולה"><img class="acorn" src="img/acorn.png" alt="" aria-hidden="true"><input class="line" type="number" min="1" max="999" data-tp="day" value="10" aria-label="מחיר בבלוטים"></label><button class="btn small" data-act="trAdd" data-k="day">הוספה</button></div></div>
     <div class="card span2 tr-card"><h3>פינוקים בינוניים</h3><div class="note">שעה או שתיים: ספר, ביקור, משהו טעים</div><ul class="tasks tr-list" data-treats="week"></ul>
-      <div class="add tr-add"><input class="line" data-tin="week" placeholder="…" aria-label="פינוקים בינוניים: פינוק חדש"><label class="tr-p" title="כמה בלוטים זה עולה">🌰<input class="line" type="number" min="1" max="999" data-tp="week" value="25" aria-label="מחיר בבלוטים"></label><button class="btn small" data-act="trAdd" data-k="week">הוספה</button></div></div>
+      <div class="add tr-add"><input class="line" data-tin="week" placeholder="…" aria-label="פינוקים בינוניים: פינוק חדש"><label class="tr-p" title="כמה בלוטים זה עולה"><img class="acorn" src="img/acorn.png" alt="" aria-hidden="true"><input class="line" type="number" min="1" max="999" data-tp="week" value="25" aria-label="מחיר בבלוטים"></label><button class="btn small" data-act="trAdd" data-k="week">הוספה</button></div></div>
     <div class="card span2 tr-card"><h3>פינוקים גדולים</h3><div class="note">פעם בתקופה: יציאה, קנייה מיוחדת</div><ul class="tasks tr-list" data-treats="month"></ul>
-      <div class="add tr-add"><input class="line" data-tin="month" placeholder="…" aria-label="פינוקים גדולים: פינוק חדש"><label class="tr-p" title="כמה בלוטים זה עולה">🌰<input class="line" type="number" min="1" max="999" data-tp="month" value="60" aria-label="מחיר בבלוטים"></label><button class="btn small" data-act="trAdd" data-k="month">הוספה</button></div></div>
+      <div class="add tr-add"><input class="line" data-tin="month" placeholder="…" aria-label="פינוקים גדולים: פינוק חדש"><label class="tr-p" title="כמה בלוטים זה עולה"><img class="acorn" src="img/acorn.png" alt="" aria-hidden="true"><input class="line" type="number" min="1" max="999" data-tp="month" value="60" aria-label="מחיר בבלוטים"></label><button class="btn small" data-act="trAdd" data-k="month">הוספה</button></div></div>
     <div class="card span6 dm-card"><div class="dm-h"><div><h3>תפריט דופמין 🍽️</h3><div class="note">דברים קטנים שנותנים אנרגיה. מכאן {סקווירי בוחרת|סקוויר בוחר} את ההפסקות בלו"ז.</div></div><button class="btn soft" data-act="dmSuggest"><i class="sq-ico" aria-hidden="true"></i> מה מתאים לי עכשיו?</button></div><div class="dm-grid" id="dmBox"></div></div>
   </div>
 </template>

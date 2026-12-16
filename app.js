@@ -2178,17 +2178,17 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
    19. a library of common tasks: a click, a time, and it is on the list
    ===================================================================== */
 const LIB = [
-  ['🏠', 'בית', 'others', [['לשטוף כלים', 15], ['לסדר את המטבח', 20], ['להפעיל כביסה', 10], ['לתלות כביסה', 15], ['לקפל כביסה', 20], ['לטאטא', 15], ['לשטוף רצפה', 25], ['לסדר חדר', 20], ['להוציא זבל', 5], ['להחליף מצעים', 15], ['לנקות שירותים ואמבטיה', 20], ['לסדר ארון', 30]]],
-  ['🍲', 'אוכל וקניות', 'others', [['לבשל ארוחת צהריים', 45], ['להכין ארוחת ערב', 40], ['להכין סנדוויצ\'ים', 15], ['לכתוב רשימת קניות', 10], ['לעשות קניות', 60], ['להזמין משלוח מהסופר', 20], ['לסדר את הקניות', 15], ['להכין אוכל למקפיא', 60]]],
-  ['👧', 'ילדים ומשפחה', 'others', [['להכין תיקים', 10], ['לקלח את הילדים', 30], ['להשכיב לישון', 30], ['לעזור בשיעורי בית', 30], ['לאסוף מהגן', 20], ['לחתום על אישורים', 5], ['להתקשר להורים', 15], ['לקנות מתנה', 30]]],
-  ['💼', 'עבודה', 'sell', [['לענות למיילים', 20], ['לענות להודעות', 15], ['להחזיר טלפונים', 15], ['לשלוח הצעת מחיר', 20], ['להוציא חשבוניות', 15], ['לעדכן לקוחות', 15], ['לארוז הזמנות', 30], ['לשלוח משלוחים', 20], ['לגבות תשלומים', 15], ['לסדר את שולחן העבודה', 10], ['לתכנן את השבוע', 15]]],
-  ['🕯️', 'שבת וחג', 'others', [['רשימת קניות לשבת', 10], ['לבשל לשבת', 120], ['לאפות חלות', 60], ['לנקות לשבת', 60], ['לגהץ בגדי שבת', 30], ['לערוך שולחן', 15], ['להכין פלטה ומיחם', 10]]],
-  ['📋', 'סידורים', 'others', [['לשלם חשבונות', 15], ['לקבוע תור', 10], ['ללכת לדואר', 30], ['לסדר בבנק', 30], ['למלא טפסים', 20], ['לתדלק', 15], ['להחזיר מוצר לחנות', 30]]],
-  ['💛', 'בשבילי', 'me', [['תפילה', 15], ['ארוחת בוקר בישיבה', 15], ['לשתות מים', 2], ['הליכה', 30], ['לנוח 20 דקות', 20], ['לקרוא', 20], ['להתקשר לחברה', 15], ['ספורט', 30], ['מקלחת רגועה', 20]]]
+  ['', 'בית', 'others', [['לשטוף כלים', 15], ['לסדר את המטבח', 20], ['להפעיל כביסה', 10], ['לתלות כביסה', 15], ['לקפל כביסה', 20], ['לטאטא', 15], ['לשטוף רצפה', 25], ['לסדר חדר', 20], ['להוציא זבל', 5], ['להחליף מצעים', 15], ['לנקות שירותים ואמבטיה', 20], ['לסדר ארון', 30]]],
+  ['', 'אוכל וקניות', 'others', [['לבשל ארוחת צהריים', 45], ['להכין ארוחת ערב', 40], ['להכין סנדוויצ\'ים', 15], ['לכתוב רשימת קניות', 10], ['לעשות קניות', 60], ['להזמין משלוח מהסופר', 20], ['לסדר את הקניות', 15], ['להכין אוכל למקפיא', 60]]],
+  ['', 'ילדים ומשפחה', 'others', [['להכין תיקים', 10], ['לקלח את הילדים', 30], ['להשכיב לישון', 30], ['לעזור בשיעורי בית', 30], ['לאסוף מהגן', 20], ['לחתום על אישורים', 5], ['להתקשר להורים', 15], ['לקנות מתנה', 30]]],
+  ['', 'עבודה', 'sell', [['לענות למיילים', 20], ['לענות להודעות', 15], ['להחזיר טלפונים', 15], ['לשלוח הצעת מחיר', 20], ['להוציא חשבוניות', 15], ['לעדכן לקוחות', 15], ['לארוז הזמנות', 30], ['לשלוח משלוחים', 20], ['לגבות תשלומים', 15], ['לסדר את שולחן העבודה', 10], ['לתכנן את השבוע', 15]]],
+  ['', 'שבת וחג', 'others', [['רשימת קניות לשבת', 10], ['לבשל לשבת', 120], ['לאפות חלות', 60], ['לנקות לשבת', 60], ['לגהץ בגדי שבת', 30], ['לערוך שולחן', 15], ['להכין פלטה ומיחם', 10]]],
+  ['', 'סידורים', 'others', [['לשלם חשבונות', 15], ['לקבוע תור', 10], ['ללכת לדואר', 30], ['לסדר בבנק', 30], ['למלא טפסים', 20], ['לתדלק', 15], ['להחזיר מוצר לחנות', 30]]],
+  ['', 'בשבילי', 'me', [['תפילה', 15], ['ארוחת בוקר בישיבה', 15], ['לשתות מים', 2], ['הליכה', 30], ['לנוח 20 דקות', 20], ['לקרוא', 20], ['להתקשר לחברה', 15], ['ספורט', 30], ['מקלחת רגועה', 20]]]
 ];
 let libCat = 0, libDay = 0, libOpen = -1;
 const libDlg = document.createElement('dialog'); libDlg.id = 'lib'; libDlg.className = 'about lib'; libDlg.setAttribute('aria-labelledby', 'libT');
-libDlg.innerHTML = `<h2 id="libT">מאגר משימות 📋</h2>
+libDlg.innerHTML = `<h2 id="libT">מאגר משימות</h2>
   <div class="note lib-sub">{לחצי|לחץ} על משימה ו{בחרי|בחר} מתי. אפשר כמה ברצף.</div>
   <div class="chips lib-days"><span class="mini-lbl">להוסיף ל:</span><button class="chip on" data-libday="0">היום</button><button class="chip" data-libday="1">מחר</button></div>
   <div class="chips lib-cats" id="libCats"></div>
@@ -2196,13 +2196,13 @@ libDlg.innerHTML = `<h2 id="libT">מאגר משימות 📋</h2>
   <button class="btn fill about-go" data-act="libClose">סיימתי</button>`;
 document.body.appendChild(libDlg);
 function libCats() { const mine = typeof lRecur === 'function' ? lRecur().slice(0, 14) : [];
-  return (mine.length ? [['⭐', 'שלי', 'me', mine.map(r => [r.t, +r.est || 20, r.cat])]] : []).concat(LIB); }
+  return (mine.length ? [['', 'המשימות שלי', 'me', mine.map(r => [r.t, +r.est || 20, r.cat])]] : []).concat(LIB); }
 function libRender() { const C = libCats(); if (libCat >= C.length) libCat = 0; const [, , cat, items] = C[libCat], d = addDays(today(), libDay), have = new Set(dayTasks(d).map(x => normT(x.t)));
-  $('#libCats').innerHTML = C.map(([ic, nm], i) => `<button class="chip ${i === libCat ? 'on' : ''}" data-libcat="${i}">${ic} ${nm}</button>`).join('');
+  $('#libCats').innerHTML = C.map(([ic, nm], i) => `<button class="chip ${i === libCat ? 'on' : ''}" data-libcat="${i}">${nm}</button>`).join('');
   $$('[data-libday]').forEach(b => b.classList.toggle('on', +b.dataset.libday === libDay));
   $('#libList').innerHTML = items.map(([t, est, c], i) => { const got = have.has(normT(t));
-    return `<div class="lib-it ${got ? 'got' : ''} ${i === libOpen ? 'open' : ''}" data-i="${i}"><button class="lib-name" data-act="libPick" aria-expanded="${i === libOpen}">${got ? '✓ ' : ''}${esc(t)} <span class="note">${est} דק'</span></button>
-      ${i === libOpen ? `<div class="lib-when"><button class="btn small soft" data-libw="m">☀️ בוקר</button><button class="btn small soft" data-libw="e">🌙 ערב</button><button class="btn small soft" data-libw="b">🧺 בלי זמן</button>
+    return `<div class="lib-it ${got ? 'got' : ''} ${i === libOpen ? 'open' : ''}" data-i="${i}"><button class="lib-name" data-act="libPick" aria-expanded="${i === libOpen}">${esc(t)} <span class="note">${est} דק'</span></button>
+      ${i === libOpen ? `<div class="lib-when"><button class="btn small soft" data-libw="m">בבוקר</button><button class="btn small soft" data-libw="e">בערב</button><button class="btn small soft" data-libw="b">בלי זמן</button>
         <span class="lib-at"><input type="time" class="line" aria-label="בשעה"><button class="btn small fill" data-libw="t">בשעה</button></span></div>` : ''}</div>`; }).join('');
   }
 function libAdd(i, w) { const C = libCats(), [, , cat, items] = C[libCat], [t, est, c] = items[i], d = addDays(today(), libDay), st = S.settings;
@@ -2221,7 +2221,7 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
   else if (el.dataset.libw) libAdd(+el.closest('.lib-it').dataset.i, el.dataset.libw); }, true);
 // the button next to "add a task"
 const _rDayLib = R.day; R.day = function () { _rDayLib(); const q = $('.quick-add'); if (q && !q.querySelector('[data-act="libOpen"]'))
-  q.insertAdjacentHTML('beforeend', '<button class="btn soft lib-btn" data-act="libOpen" title="מאגר משימות נפוצות" aria-label="מאגר משימות נפוצות">📋 מאגר</button>'); };
+  q.insertAdjacentHTML('beforeend', '<button class="btn soft lib-btn" data-act="libOpen" title="מאגר משימות נפוצות" aria-label="מאגר משימות נפוצות">מאגר</button>'); };
 
 /* =====================================================================
    20. "pour it all out" understands days and fixed habits too:
@@ -2279,7 +2279,7 @@ plRender = function () { _plRenderW();
   let box = $('#plLater'); if (!box) { $('#plOver').insertAdjacentHTML('afterend', '<div class="pl-later" id="plLater"></div>'); box = $('#plLater'); }
   const L = PL.later || []; box.hidden = !L.length; if (!L.length) { box.innerHTML = ''; return; }
   const items = L.slice().sort((a, b) => (a.rec ? 1 : 0) - (b.rec ? 1 : 0) || (a.day || '').localeCompare(b.day || '') || (a.fixed || 0) - (b.fixed || 0));
-  box.innerHTML = `<h3>לימים אחרים ולשגרה</h3><ul class="pl-list">${items.map(i => `<li class="pl-row pl-lt" data-li="${i.id}"><span class="pl-t">${i.rec ? '🔁' : '📅'}</span>
+  box.innerHTML = `<h3>לימים אחרים ולשגרה</h3><ul class="pl-list">${items.map(i => `<li class="pl-row pl-lt" data-li="${i.id}"><span class="pl-t">${i.rec ? 'קבוע' : 'יום'}</span>
     <div class="pl-main"><b>${esc(i.t)}</b><span class="pl-enc">${i.rec ? recName(i.rec) + ' · שגרה קבועה' : dayName(i.day) + (i.fixed != null ? ' · ' + tstr(i.fixed) : '')}</span></div>
     <button class="btn small ghost" data-act="plLaterDel" aria-label="הסרת ${esc(i.t)}">✕</button></li>`).join('')}</ul>`; };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act="plLaterDel"]'); if (!el) return; e.stopPropagation();
@@ -2348,18 +2348,18 @@ goalIt = () => { if (S.goal && S.goal.startsWith('tr:')) { const [t] = trFind(S.
 document.addEventListener('click', e => { if (!e.target.closest('#acornHud') || !(S.goal || '').startsWith('tr:')) return; e.stopPropagation(); location.hash = '#treats'; }, true);
 R.treats = function () { trFix(); const n = S.acorns || 0, g = goalIt();
   countUp($('#trAcorns'), n);
-  $('#trGoal').innerHTML = g ? `<div class="note">היעד: <b>${esc(g.n)}</b> · ${g.p > n ? 'עוד ' + (g.p - n) + ' 🌰' : 'יש מספיק! 🎉'}</div><div class="track light"><i style="width:${Math.min(100, Math.round(n / g.p * 100))}%"></i></div>`
-    : `<div class="note">{בחרי|בחר} פינוק כיעד עם ☆, והמונה למעלה יראה כמה נשאר.</div>`;
+  $('#trGoal').innerHTML = g ? `<div class="note">היעד: <b>${esc(g.n)}</b> · ${g.p > n ? 'עוד ' + (g.p - n) + ' ' + ACORN : 'יש מספיק!'}</div><div class="track light"><i style="width:${Math.min(100, Math.round(n / g.p * 100))}%"></i></div>`
+    : `<div class="note">{בחרי|בחר} פינוק כיעד, והמונה למעלה יראה כמה נשאר.</div>`;
   $$('[data-treats]').forEach(u => { const k = u.dataset.treats;
     u.innerHTML = S.treats[k].map(t => { const can = n >= t.p, goal = S.goal === 'tr:' + t.id;
-      return `<li data-tid="${t.id}" class="${goal ? 'tr-goal-li' : ''}"><span class="txt">🎁 ${esc(t.t)}</span>
-        <button class="btn small ${can ? 'fill' : 'soft'} tr-buy" data-act="trBuy" aria-label="לקנות ${esc(t.t)} ב־${t.p} בלוטים" title="${can ? 'לקנות!' : 'עוד ' + (t.p - n) + ' בלוטים'}">🌰 ${t.p}</button>
-        <button class="btn small ghost" data-act="trGoal" aria-pressed="${goal}" title="${goal ? 'היעד שלי' : 'לבחור כיעד'}" aria-label="${goal ? 'לבטל יעד' : 'לבחור כיעד'}">${goal ? '⭐' : '☆'}</button>
-        <button class="btn small ghost" data-act="trPrice" title="שינוי מחיר" aria-label="שינוי המחיר של ${esc(t.t)}">✎</button>
+      return `<li data-tid="${t.id}" class="${goal ? 'tr-goal-li' : ''}"><span class="txt">${esc(t.t)}</span>
+        <button class="btn small ${can ? 'fill' : 'soft'} tr-buy" data-act="trBuy" aria-label="לקנות ${esc(t.t)} ב־${t.p} בלוטים" title="${can ? 'לקנות!' : 'עוד ' + (t.p - n) + ' בלוטים'}">${ACORN} ${t.p}</button>
+        <button class="btn small ghost" data-act="trGoal" aria-pressed="${goal}" title="${goal ? 'היעד שלי' : 'לבחור כיעד'}" aria-label="${goal ? 'לבטל יעד' : 'לבחור כיעד'}">${goal ? 'היעד שלי' : 'יעד'}</button>
+        <button class="btn small ghost" data-act="trPrice" title="שינוי מחיר" aria-label="שינוי המחיר של ${esc(t.t)}">מחיר</button>
         <button class="btn small ghost" data-act="trDel" aria-label="מחיקת ${esc(t.t)}">✕</button></li>`; }).join('')
       || `<li class="note">עוד אין כאן פינוקים. {כתבי|כתוב} אחד למטה</li>`; });
   const B = (S.bought || []).slice(-6).reverse();
-  $('#trLog').innerHTML = B.map(b => `<li>🎁 ${esc(b.t)} <span class="note">· ${b.p} 🌰 · ${fG.format(new Date(b.d + 'T12:00'))}</span></li>`).join('') || `<li class="note">כאן יופיעו הפינוקים {שקנית|שקנית}. מגיע לך!</li>`;
+  $('#trLog').innerHTML = B.map(b => `<li>${esc(b.t)} <span class="note">· ${b.p} ${ACORN} · ${fG.format(new Date(b.d + 'T12:00'))}</span></li>`).join('') || `<li class="note">כאן יופיעו הפינוקים {שקנית|שקנית}. מגיע לך!</li>`;
   renderDM(); };
 function trAdd(k) { const i = $(`[data-tin="${k}"]`), v = i.value.trim(); if (!v) { i.focus(); return; }
   const p = Math.max(1, Math.min(999, Math.round(+$(`[data-tp="${k}"]`).value || TRP[k])));
@@ -2370,20 +2370,20 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
   if (a === 'trAdd') return trAdd(el.dataset.k);
   const id = el.closest('[data-tid]').dataset.tid, [t, k] = trFind(id); if (!t) return;
   if (a === 'trBuy') { const n = S.acorns || 0;
-    if (n < t.p) { buddy('curious', `עוד ${t.p - n} בלוטים ל"${t.t}". כל משימה מקרבת 🌰`, 'think', true); return; }
+    if (n < t.p) { buddy('curious', `עוד ${t.p - n} בלוטים ל"${t.t}". כל משימה מקרבת`, 'think', true); return; }
     S.acorns = n - t.p; S.bought = (S.bought || []).concat({ t: t.t, p: t.p, d: key(today()) }).slice(-50);
     if (S.goal === 'tr:' + id) S.goal = ''; save(); SND.ding(); hudDraw(true); R.treats();
     const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 40);
-    setTimeout(() => celebrate('gift', G('"' + t.t + '" — {קנית|קנית} את זה בעבודה קשה. {תיהני|תיהנה}! 🎁')), 300); }
+    setTimeout(() => celebrate('gift', G('"' + t.t + '" — {קנית|קנית} את זה בעבודה קשה. {תיהני|תיהנה}!')), 300); }
   else if (a === 'trGoal') { S.goal = S.goal === 'tr:' + id ? '' : 'tr:' + id; save(); SND.pop(); hudDraw(true); R.treats();
-    if (S.goal) buddy('proud', `יופי! עכשיו כל משימה מקרבת ל"${t.t}" 🌰`, 'thumb', true); }
+    if (S.goal) buddy('proud', `יופי! עכשיו כל משימה מקרבת ל"${t.t}"`, 'thumb', true); }
   else if (a === 'trPrice') { const li = el.closest('li'), b = li.querySelector('.tr-buy');
-    b.outerHTML = `<label class="tr-p tr-edit">🌰<input class="line" type="number" min="1" max="999" value="${t.p}" aria-label="מחיר חדש בבלוטים"></label>`;
+    b.outerHTML = `<label class="tr-p tr-edit">${ACORN}<input class="line" type="number" min="1" max="999" value="${t.p}" aria-label="מחיר חדש בבלוטים"></label>`;
     const inp = li.querySelector('.tr-edit input'); inp.focus(); inp.select();
     const done = () => { const v = Math.round(+inp.value); if (v >= 1) { t.p = Math.min(999, v); save(); } R.treats(); };
     inp.addEventListener('change', done); inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); inp.blur(); } }); }
   else if (a === 'trDel') { S.treats[k] = S.treats[k].filter(x => x.id !== id); if (S.goal === 'tr:' + id) S.goal = ''; save(); SND.swish(); hudDraw(true); R.treats(); } }, true);
-CEL.gift = ['פינוק!', 'מגיע לך 🎁'];
+CEL.gift = ['פינוק!', 'מגיע לך'];
 
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));

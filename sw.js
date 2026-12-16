@@ -1,5 +1,5 @@
 /* offline copy of the site + showing notifications */
-const C = 'luz-v18';
+const C = 'luz-v19';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'auth.js', 'firebase-config.js', 'manifest.webmanifest', 'img/icon-192.png',
   'fonts/yarden-regular-alefalefalef.otf', 'fonts/yarden-bold-alefalefalef.otf', 'fonts/OHYaelLeibushor2.0-Regular.ttf'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
