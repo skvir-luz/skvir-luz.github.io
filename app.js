@@ -1258,7 +1258,7 @@ const TOUR = [
   { sel: '#timer', card: true, t: 'טיימר ורעש רקע', p: '{בחרי|בחר} כמה דקות {ולחצי|ולחץ} "התחלה". מתחת יש רעש רקע לריכוז: לבן, ורוד, חום, גשם או ים.', f: 'focused', m: 'thumb' },
   { sel: '#page [data-act=helpToggle]', t: 'כשקשה', p: '"הלכתי לאיבוד", "יום חלש", "רגע להירגע", "2 דקות תנועה" — לחיצה אחת, ואני {עוזרת|עוזר}.', f: 'empathetic', m: 'heart' },
   { sel: '.quick', top: true, t: 'מיקוד, צלילים ועזרה', p: 'מצב מיקוד (F) משאיר רק את המשימה ואת הטיימר. הכפתור "?" פותח את קיצורי המקלדת, ומשם אפשר להתחיל את הסיור הזה שוב.', f: 'curious', m: 'think' },
-  { sel: '#dock a[href="#treats"]', t: 'בלוטים ופינוקים', p: 'על כל משימה {את מקבלת|אתה מקבל} בלוט. בבלוטים {קונה|קונה} פינוקים {שכתבת|שכתבת} לעצמך, או דברים לבית שלי.', f: 'eureka', m: 'cheer' },
+  { sel: '#dock a[href="#house"]', t: 'בלוטים ופינוקים', p: 'על כל משימה {את מקבלת|אתה מקבל} בלוט. בבלוטים {קונה|קונה} פינוקים {שכתבת|שכתבת} לעצמך, או דברים לבית שלי.', f: 'eureka', m: 'cheer' },
   { sel: '#dock a[href="#day"]', t: '{מתחילה|מתחיל}?', p: 'הצעד הראשון: להוסיף כמה משימות במסך "היום", או לעשות תכנון בוקר של 5 דקות.', f: 'proud', m: 'jump', last: true }
 ];
 let tourI = -1;
@@ -2384,6 +2384,67 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
     inp.addEventListener('change', done); inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); inp.blur(); } }); }
   else if (a === 'trDel') { S.treats[k] = S.treats[k].filter(x => x.id !== id); if (S.goal === 'tr:' + id) S.goal = ''; save(); SND.swish(); hudDraw(true); R.treats(); } }, true);
 CEL.gift = ['פינוק!', 'מגיע לך'];
+
+/* =====================================================================
+   23. a calmer first visit: the "about" page in short pages, a short form, and no tour of 11 pages
+   ===================================================================== */
+const abDlg = $('#about'), abBody = abDlg.querySelector('.about-body');
+const abGroups = [[]]; [...abBody.children].forEach(n => { if (n.tagName === 'H3') abGroups.push([]); abGroups[abGroups.length - 1].push(n); });
+if (abGroups.length > 5) { const last = abGroups.pop(); abGroups[abGroups.length - 1].push(...last); }     // saving + last tip: one page
+abBody.innerHTML = ''; abGroups.forEach(g => { const s = document.createElement('section'); s.className = 'ab-s'; g.forEach(n => s.appendChild(n)); abBody.appendChild(s); });
+abDlg.querySelector('.about-go').insertAdjacentHTML('beforebegin', '<div class="ab-nav"><button class="btn" data-act="abBack">הקודם</button><div class="in-dots" id="abDots" aria-hidden="true"></div><button class="btn fill" data-act="abNext">הבא</button></div>');
+let abI = 0;
+function abGo(i) { const S2 = $$('.ab-s', abDlg); abI = Math.max(0, Math.min(S2.length - 1, i)); const last = abI === S2.length - 1;
+  S2.forEach((s, j) => s.hidden = j !== abI); abBody.scrollTop = 0;
+  $('#abDots').innerHTML = S2.map((_, j) => `<i class="${j === abI ? 'on' : ''}"></i>`).join('');
+  abDlg.querySelector('[data-act="abBack"]').style.visibility = abI ? '' : 'hidden';
+  abDlg.querySelector('[data-act="abNext"]').hidden = last; abDlg.querySelector('.about-go').hidden = !last;
+  abDlg.classList.toggle('ab-first', !abI); }
+new MutationObserver(() => { if (abDlg.open) abGo(0); }).observe(abDlg, { attributes: true, attributeFilter: ['open'] });
+abGo(0);
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="abNext"],[data-act="abBack"]'); if (!el) return; e.stopPropagation(); SND.tick(); abGo(abI + (el.dataset.act === 'abNext' ? 1 : -1)); }, true);
+abDlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') abGo(abI + 1); else if (e.key === 'ArrowRight') abGo(abI - 1); });
+// the welcome form: name and how to speak to you. Shifts and city are there, folded, with a ready answer
+(() => { const w = $('#welcome'), sh = $$('.field', w).filter(f => f.querySelector('[data-w="mStart"],[data-w="eStart"],[data-w="city"]')); if (!sh.length) return;
+  const det = document.createElement('details'); det.className = 'more-tools wel-more'; det.innerHTML = '<summary>שעות ועיר (אפשר לשנות גם אחר כך בהגדרות)</summary>';
+  sh[0].before(det); sh.forEach(f => det.appendChild(f));
+  [['mStart', '08:00'], ['mEnd', '13:00'], ['eStart', '16:00'], ['eEnd', '22:00']].forEach(([k, v]) => { const i = $(`[data-w="${k}"]`, w); if (i && !i.value) i.value = v; }); })();
+// after the form: no 11-page tour and no "good morning" on the very first day. The screen's own short tip is enough
+document.addEventListener('click', e => { if (!e.target.closest('#welcomeGo')) return; S.toured = 1; S.lastOpen = key(today()); }, true);
+
+/* =====================================================================
+   24. the bottom bar: four places. היום · תכנון · הבית · עוד
+       screens of the same place get a small row of tabs at the top
+   ===================================================================== */
+const PLACES = [['day', 'היום', ['day']], ['week', 'תכנון', ['week', 'month', 'dreams']], ['house', 'הבית', ['house', 'treats']], ['more', 'עוד', ['more', 'morning', 'review', 'memory', 'settings']]];
+const SUBS = { week: 'השבוע', month: 'החודש', dreams: 'חלומות', house: 'הבית של {סקווירי|סקוויר}', treats: 'פינוקים', morning: 'תכנון בוקר', review: 'סקירה', memory: 'זיכרון', settings: 'הגדרות' };
+const placeOf = n => (PLACES.find(p => p[2].includes(n)) || PLACES[0]);
+const dockA = n => $(`#dock a[href="#${n}"]`);
+// "עוד" gets the gear of the settings, and a screen of its own
+(() => { const st = dockA('settings'); if (st && !dockA('more')) { const a = st.cloneNode(true); a.setAttribute('href', '#more'); a.dataset.key = ''; a.querySelector('span').textContent = 'עוד'; a.setAttribute('aria-label', 'עוד'); a.title = 'עוד'; $('#dock').appendChild(a); }
+  const w = dockA('week'); if (w) { w.querySelector('span').textContent = 'תכנון'; w.setAttribute('aria-label', 'תכנון'); w.title = 'תכנון: שבוע, חודש וחלומות'; }
+  const h = dockA('house'); if (h) { h.setAttribute('aria-label', 'הבית'); h.title = 'הבית של ' + SQNAME() + ' ופינוקים'; } })();
+const icoOf = n => { const a = dockA(n); return a ? a.querySelector('svg').outerHTML : ''; };
+const tMore = document.createElement('template'); tMore.id = 't-more';
+tMore.innerHTML = `<div class="hdr"><div><h1 class="split">עוד</h1><div class="date">כל מה שלא צריך כל יום</div></div></div>
+  <div class="more-grid">${['morning', 'review', 'memory', 'settings'].map(n => `<a class="card more-it" href="#${n}">${icoOf(n)}<b>${SUBS[n]}</b></a>`).join('')}</div>
+  <div class="card more-help"><h3>הסבר על האתר</h3><div class="btns"><button class="btn soft" data-act="aboutOpen">על האתר</button><button class="btn soft" data-act="intro">ההסבר על כל האפשרויות</button><button class="btn soft" data-act="tour">סיור מודרך על המסך</button></div></div>`;
+document.body.appendChild(tMore);
+R.more = function () {};
+applyDock = function () { const keep = PLACES.map(p => p[0]); $$('#dock a').forEach(a => { a.hidden = !keep.includes(a.getAttribute('href').slice(1)); });
+  PLACES.forEach(([n]) => { const a = dockA(n); if (a) $('#dock').appendChild(a); }); requestAnimationFrame(movePill); };
+applyDock();
+const dc = $('.dock-card'); if (dc) dc.remove();
+function placeMark() { let name = (location.hash || '#day').slice(1); if (name === 'now') name = 'day';
+  const [pl, , kids] = placeOf(name);
+  $$('#dock a').forEach(a => { const on = a.getAttribute('href') === '#' + pl; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  movePill();
+  const hdr = $('#page .hdr'); if (!hdr || $('#page .subnav') || kids.length < 2 || name === 'more') return;
+  const tabs = kids.filter(k => k !== 'more');
+  hdr.insertAdjacentHTML('beforebegin', `<nav class="chips subnav" aria-label="${placeOf(name)[1]}">${pl === 'more' ? `<a class="chip" href="#more">עוד</a>` : ''}${tabs.map(k => `<a class="chip ${k === name ? 'on' : ''}" href="#${k}" ${k === name ? 'aria-current="page"' : ''}>${SUBS[k]}</a>`).join('')}</nav>`); }
+const _renderPlace = render;
+render = function () { _renderPlace(); placeMark(); };
+placeMark();
 
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));

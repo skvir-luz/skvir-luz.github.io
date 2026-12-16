@@ -1078,3 +1078,16 @@ html.sqi-blank-f:not(.g-m) .sq-ico,html.sqi-blank-m.g-m .sq-ico{display:none}
 /* the clipboard character sits in the corner: keep the "add" row clear of it */
 .card:has(> #ckChar) .quick-add{padding-left:96px}
 @media (max-width:860px){ .card:has(> #ckChar) .quick-add{padding-left:74px} }
+/* the about page in short pages */
+.about [hidden]{display:none!important}
+.ab-s{animation:enter .45s var(--spring) both}
+.ab-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.ab-nav .in-dots{margin:0}
+.wel-more{margin:4px 0 8px} .wel-more .field{margin-top:10px}
+/* four places in the bottom bar, small tabs inside a place */
+.subnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.subnav .chip{text-decoration:none}
+.more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.more-it{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 12px;text-decoration:none;color:var(--ink);font-size:18px}
+.more-it svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:860px){ .dock a span{display:block;font-size:11px;line-height:1.1} .dock a{padding:6px 0} }
