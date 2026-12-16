@@ -367,7 +367,7 @@ html[data-theme=dark] .tilt:hover:before{opacity:.12}
 .rv.in{opacity:1;translate:0 0;scale:1;filter:none;rotate:0deg}
 .week .d.rv:nth-child(odd){rotate:-5deg} .week .d.rv:nth-child(even){rotate:5deg}
 .month .c.rv{transition-delay:calc(var(--col,0) * 45ms)}
-.steps>li.rv{translate:60px 0}
+.steps>li.rv{translate:60px 0} .steps>li.rv.in{translate:0 0}
 /* the shared title morphs from one screen to the next */
 #page h1{view-transition-name:title;will-change:translate,opacity}
 ::view-transition-group(title){animation-duration:.7s;animation-timing-function:var(--spring)}
