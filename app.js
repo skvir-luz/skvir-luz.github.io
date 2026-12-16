@@ -2174,6 +2174,165 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
 document.addEventListener('click', e => { const el = e.target.closest('[data-act="toolsToggle"]'); if (!el) return; e.stopPropagation();
   const box = el.parentElement.querySelector('.tools-more'); if (!box) return; box.hidden = !box.hidden; el.setAttribute('aria-expanded', !box.hidden); el.textContent = box.hidden ? 'עוד כלים ▾' : 'פחות ▴'; SND.pop(); }, true);
 
+/* =====================================================================
+   19. a library of common tasks: a click, a time, and it is on the list
+   ===================================================================== */
+const LIB = [
+  ['🏠', 'בית', 'others', [['לשטוף כלים', 15], ['לסדר את המטבח', 20], ['להפעיל כביסה', 10], ['לתלות כביסה', 15], ['לקפל כביסה', 20], ['לטאטא', 15], ['לשטוף רצפה', 25], ['לסדר חדר', 20], ['להוציא זבל', 5], ['להחליף מצעים', 15], ['לנקות שירותים ואמבטיה', 20], ['לסדר ארון', 30]]],
+  ['🍲', 'אוכל וקניות', 'others', [['לבשל ארוחת צהריים', 45], ['להכין ארוחת ערב', 40], ['להכין סנדוויצ\'ים', 15], ['לכתוב רשימת קניות', 10], ['לעשות קניות', 60], ['להזמין משלוח מהסופר', 20], ['לסדר את הקניות', 15], ['להכין אוכל למקפיא', 60]]],
+  ['👧', 'ילדים ומשפחה', 'others', [['להכין תיקים', 10], ['לקלח את הילדים', 30], ['להשכיב לישון', 30], ['לעזור בשיעורי בית', 30], ['לאסוף מהגן', 20], ['לחתום על אישורים', 5], ['להתקשר להורים', 15], ['לקנות מתנה', 30]]],
+  ['💼', 'עבודה', 'sell', [['לענות למיילים', 20], ['לענות להודעות', 15], ['להחזיר טלפונים', 15], ['לשלוח הצעת מחיר', 20], ['להוציא חשבוניות', 15], ['לעדכן לקוחות', 15], ['לארוז הזמנות', 30], ['לשלוח משלוחים', 20], ['לגבות תשלומים', 15], ['לסדר את שולחן העבודה', 10], ['לתכנן את השבוע', 15]]],
+  ['🕯️', 'שבת וחג', 'others', [['רשימת קניות לשבת', 10], ['לבשל לשבת', 120], ['לאפות חלות', 60], ['לנקות לשבת', 60], ['לגהץ בגדי שבת', 30], ['לערוך שולחן', 15], ['להכין פלטה ומיחם', 10]]],
+  ['📋', 'סידורים', 'others', [['לשלם חשבונות', 15], ['לקבוע תור', 10], ['ללכת לדואר', 30], ['לסדר בבנק', 30], ['למלא טפסים', 20], ['לתדלק', 15], ['להחזיר מוצר לחנות', 30]]],
+  ['💛', 'בשבילי', 'me', [['תפילה', 15], ['ארוחת בוקר בישיבה', 15], ['לשתות מים', 2], ['הליכה', 30], ['לנוח 20 דקות', 20], ['לקרוא', 20], ['להתקשר לחברה', 15], ['ספורט', 30], ['מקלחת רגועה', 20]]]
+];
+let libCat = 0, libDay = 0, libOpen = -1;
+const libDlg = document.createElement('dialog'); libDlg.id = 'lib'; libDlg.className = 'about lib'; libDlg.setAttribute('aria-labelledby', 'libT');
+libDlg.innerHTML = `<h2 id="libT">מאגר משימות 📋</h2>
+  <div class="note lib-sub">{לחצי|לחץ} על משימה ו{בחרי|בחר} מתי. אפשר כמה ברצף.</div>
+  <div class="chips lib-days"><span class="mini-lbl">להוסיף ל:</span><button class="chip on" data-libday="0">היום</button><button class="chip" data-libday="1">מחר</button></div>
+  <div class="chips lib-cats" id="libCats"></div>
+  <div class="about-body lib-list" id="libList"></div>
+  <button class="btn fill about-go" data-act="libClose">סיימתי</button>`;
+document.body.appendChild(libDlg);
+function libCats() { const mine = typeof lRecur === 'function' ? lRecur().slice(0, 14) : [];
+  return (mine.length ? [['⭐', 'שלי', 'me', mine.map(r => [r.t, +r.est || 20, r.cat])]] : []).concat(LIB); }
+function libRender() { const C = libCats(); if (libCat >= C.length) libCat = 0; const [, , cat, items] = C[libCat], d = addDays(today(), libDay), have = new Set(dayTasks(d).map(x => normT(x.t)));
+  $('#libCats').innerHTML = C.map(([ic, nm], i) => `<button class="chip ${i === libCat ? 'on' : ''}" data-libcat="${i}">${ic} ${nm}</button>`).join('');
+  $$('[data-libday]').forEach(b => b.classList.toggle('on', +b.dataset.libday === libDay));
+  $('#libList').innerHTML = items.map(([t, est, c], i) => { const got = have.has(normT(t));
+    return `<div class="lib-it ${got ? 'got' : ''} ${i === libOpen ? 'open' : ''}" data-i="${i}"><button class="lib-name" data-act="libPick" aria-expanded="${i === libOpen}">${got ? '✓ ' : ''}${esc(t)} <span class="note">${est} דק'</span></button>
+      ${i === libOpen ? `<div class="lib-when"><button class="btn small soft" data-libw="m">☀️ בוקר</button><button class="btn small soft" data-libw="e">🌙 ערב</button><button class="btn small soft" data-libw="b">🧺 בלי זמן</button>
+        <span class="lib-at"><input type="time" class="line" aria-label="בשעה"><button class="btn small fill" data-libw="t">בשעה</button></span></div>` : ''}</div>`; }).join('');
+  }
+function libAdd(i, w) { const C = libCats(), [, , cat, items] = C[libCat], [t, est, c] = items[i], d = addDays(today(), libDay), st = S.settings;
+  let time = '', shift = w;
+  if (w === 't') { time = ($('#libList .lib-at input') || {}).value || ''; if (!time) { $('#libList .lib-at input').focus(); return; } shift = time >= (st.eStart || '16:00') ? 'e' : 'm'; }
+  dayTasks(d).push({ id: uid(), t, time, shift, cat: c || cat, energy: '', est: String(est) }); save(); SND.pop();
+  libOpen = -1; libRender(); if ($('#dayTasksM')) R.day();
+  toast('נוסף ' + (libDay ? 'למחר' : 'להיום'), t + (time ? ' · ' + time : ''), { ms: 2500 }); }
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="libOpen"],[data-act="libClose"],[data-act="libPick"],[data-libcat],[data-libday],[data-libw]'); if (!el) return; e.stopPropagation();
+  const a = el.dataset.act;
+  if (a === 'libOpen') { libOpen = -1; libRender(); libDlg.showModal(); }
+  else if (a === 'libClose') libDlg.close();
+  else if (a === 'libPick') { const i = +el.closest('.lib-it').dataset.i; libOpen = libOpen === i ? -1 : i; libRender(); const t = $('#libList .lib-it.open'); if (t) t.scrollIntoView({ block: 'nearest' }); }
+  else if (el.dataset.libcat != null) { libCat = +el.dataset.libcat; libOpen = -1; libRender(); $('#libList').scrollTop = 0; }
+  else if (el.dataset.libday != null) { libDay = +el.dataset.libday; libOpen = -1; libRender(); }
+  else if (el.dataset.libw) libAdd(+el.closest('.lib-it').dataset.i, el.dataset.libw); }, true);
+// the button next to "add a task"
+const _rDayLib = R.day; R.day = function () { _rDayLib(); const q = $('.quick-add'); if (q && !q.querySelector('[data-act="libOpen"]'))
+  q.insertAdjacentHTML('beforeend', '<button class="btn soft lib-btn" data-act="libOpen" title="מאגר משימות נפוצות" aria-label="מאגר משימות נפוצות">📋 מאגר</button>'); };
+
+/* =====================================================================
+   20. "pour it all out" understands days and fixed habits too:
+       "מחר", "ביום שלישי", "20/12" go to that day; "כל יום שני" becomes a routine
+   ===================================================================== */
+const WD = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], WDRE = WD.join('|'), WLET = { 'א': 0, 'ב': 1, 'ג': 2, 'ד': 3, 'ה': 4, 'ו': 5 };
+function plWhen(s) {
+  s = ' ' + s + ' '; let day = null, rec = null, m; const dow = today().getDay();
+  // fixed habits
+  if ((m = s.match(new RegExp(`(?:בכל|כל|בימי|ימי)\\s+(?:יום\\s+|ימי\\s+)?((?:(?:ו|,\\s*|\\s)?(?:${WDRE})(?=[\\s,.!?ו]|$)\\s*)+)`)))) {
+    const days = [...new Set((m[1].match(new RegExp(WDRE, 'g')) || []).map(n => WD.indexOf(n)))].sort();
+    if (days.length) { rec = { days }; s = s.replace(m[0], ' '); } }
+  if (!rec && (m = s.match(/(?:בכל|כל)\s+(יום\s+חול|יום|בוקר|ערב|לילה)(?=[\s,.!?]|$)/))) {
+    rec = { days: /חול/.test(m[1]) ? [0, 1, 2, 3, 4] : null, pref: /ערב|לילה/.test(m[1]) ? 'e' : /בוקר/.test(m[1]) ? 'm' : null }; s = s.replace(m[0], ' '); }
+  if (!rec) {
+    // a date: 20/12, 20.12.26, ב-20/12
+    if ((m = s.match(/(?:ב[-־]?|ביום\s+|ל[-־]?)?(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?(?!\d)/)) && +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) {
+      const t = today(); let y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : t.getFullYear(), d = new Date(y, +m[2] - 1, +m[1]);
+      if (!m[3] && d < t) d = new Date(y + 1, +m[2] - 1, +m[1]);
+      day = d; s = s.replace(m[0], ' '); }
+    else if (/מחרתיים/.test(s)) { day = addDays(today(), 2); s = s.replace(/מחרתיים/, ' '); }
+    else if (/(^|\s)מחר(?=[\s,.!?]|$)/.test(s)) { day = addDays(today(), 1); s = s.replace(/(^|\s)מחר(?=[\s,.!?]|$)/, ' '); }
+    else if ((m = s.match(/בעוד\s+(שבוע|(\d+)\s+ימים|יומיים)/))) { day = addDays(today(), m[2] ? +m[2] : m[1] === 'יומיים' ? 2 : 7); s = s.replace(m[0], ' '); }
+    else if ((m = s.match(new RegExp(`(?:ב?יום\\s+|(?:^|\\s)ב)(${WDRE})(?=[\\s,.!?]|$)`))) || (m = s.match(/ב?יום\s+([א-ו])['׳]/))) {
+      const w = WD.includes(m[1]) ? WD.indexOf(m[1]) : WLET[m[1]]; const off = (w - dow + 7) % 7;
+      if (off) day = addDays(today(), off); s = s.replace(m[0], ' '); }
+  }
+  return { s, day, rec };
+}
+const _plParseW = plParse;
+plParse = function (txt) {
+  const out = []; let carry = null;      // a line like "מחר:" or "ביום שלישי" counts for the lines under it
+  (txt || '').replace(/\r/g, '').split(/\n|;|•/).forEach(line => {
+    if (!line.trim()) { carry = null; return; }
+    let base = null; const hd = line.match(/^\s*(.{2,25}?)\s*:(?!\d)(.*)$/);
+    if (hd) { const w = plWhen(hd[1]); if ((w.day || w.rec) && w.s.replace(/[\s\-–—!?]/g, '').length < 2) { base = { day: w.day, rec: w.rec }; line = hd[2]; if (!line.trim()) { carry = base; return; } } }
+    const parts = line.split(/,|\.(?!\d)|·/);
+    parts.forEach(part => { const w = plWhen(part), b = base || carry;
+      if ((w.day || w.rec) && w.s.replace(/[\s:\-–—!?]/g, '').length < 2) { if (parts.length === 1) carry = { day: w.day, rec: w.rec }; else base = { day: w.day, rec: w.rec }; return; }
+      const day = w.day || (w.rec ? null : b && b.day), rec = w.rec || (w.day ? null : b && b.rec);
+      _plParseW(w.s).forEach(it => { if (day) it.day = key(day); if (rec) { it.rec = rec; if (rec.pref && !it.pref) it.pref = rec.pref; } out.push(it); }); });
+  });
+  return out;
+};
+PL.later = [];
+const _plStartW = plStart;
+plStart = function (text, withOld) { _plStartW(text, withOld);
+  PL.later = PL.items.filter(i => i.isNew && (i.day || i.rec)); PL.items = PL.items.filter(i => !PL.later.includes(i)); plRender();
+  const n = PL.later.length; if (n) buddy('eureka', `סידרתי את היום, ועוד ${n} ${n === 1 ? 'דבר הולך' : 'דברים הולכים'} לימים אחרים או לשגרה. {תסתכלי|תסתכל} למטה`, 'think', true); };
+const dayName = k => { const d = new Date(k + 'T12:00'), off = Math.round((d - today()) / 864e5);
+  return (off === 1 ? 'מחר' : off === 2 ? 'מחרתיים' : 'יום ' + WD[d.getDay()]) + ' ' + d.getDate() + '/' + (d.getMonth() + 1); };
+const recName = r => !r.days ? (r.pref === 'e' ? 'כל ערב' : r.pref === 'm' ? 'כל בוקר' : 'כל יום') : r.days.length === 5 && r.days.join() === '0,1,2,3,4' ? 'כל יום חול' : 'כל יום ' + r.days.map(d => WD[d]).join(' ו');
+const _plRenderW = plRender;
+plRender = function () { _plRenderW();
+  let box = $('#plLater'); if (!box) { $('#plOver').insertAdjacentHTML('afterend', '<div class="pl-later" id="plLater"></div>'); box = $('#plLater'); }
+  const L = PL.later || []; box.hidden = !L.length; if (!L.length) { box.innerHTML = ''; return; }
+  const items = L.slice().sort((a, b) => (a.rec ? 1 : 0) - (b.rec ? 1 : 0) || (a.day || '').localeCompare(b.day || '') || (a.fixed || 0) - (b.fixed || 0));
+  box.innerHTML = `<h3>לימים אחרים ולשגרה</h3><ul class="pl-list">${items.map(i => `<li class="pl-row pl-lt" data-li="${i.id}"><span class="pl-t">${i.rec ? '🔁' : '📅'}</span>
+    <div class="pl-main"><b>${esc(i.t)}</b><span class="pl-enc">${i.rec ? recName(i.rec) + ' · שגרה קבועה' : dayName(i.day) + (i.fixed != null ? ' · ' + tstr(i.fixed) : '')}</span></div>
+    <button class="btn small ghost" data-act="plLaterDel" aria-label="הסרת ${esc(i.t)}">✕</button></li>`).join('')}</ul>`; };
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="plLaterDel"]'); if (!el) return; e.stopPropagation();
+  const id = el.closest('[data-li]').dataset.li; PL.later = PL.later.filter(i => i.id !== id); SND.swish(); plRender(); }, true);
+const _plApproveW = plApprove;
+plApprove = function () { const L = PL.later || []; let nd = 0, nr = 0;
+  L.forEach(i => { if (i.rec) { S.routines.push({ id: uid(), created: key(today()), t: i.t, must: false, shift: i.pref === 'e' ? 'e' : 'm', days: i.rec.days && i.rec.days.length < 7 ? i.rec.days : null }); nr++; return; }
+    const time = i.fixed != null ? tstr(i.fixed) : '', sh = time ? (shiftOf(time) || (i.fixed >= 16 * 60 ? 'e' : 'm')) : (i.pref === 'e' ? 'e' : 'm');
+    dayTasks(new Date(i.day + 'T12:00')).push({ id: i.id.slice(1), t: i.t, time, shift: sh, cat: i.cat, energy: ENL[i.energy], est: String(i.est) }); nd++; });
+  PL.later = [];
+  _plApproveW();
+  if (nd || nr) setTimeout(() => toast('נשמר גם לימים אחרים', [nd ? `${nd} משימות נכנסו ללוח` : '', nr ? `${nr} שגרות קבועות נוספו` : ''].filter(Boolean).join(' · '), { sq: 'proud', ms: 6000 }), 1400); };
+
+/* =====================================================================
+   21. calendar: the month shows the tasks on the phone too, and the week can be seen by hours
+   ===================================================================== */
+const _monthCal = R.month;
+R.month = function () { _monthCal();
+  $$('#monthGrid .c[data-k]').forEach(c => { const g = c.querySelector('.g'), d = new Date(c.dataset.k + 'T12:00'); if (g && c.querySelector('.c-items')) g.textContent = d.getDate();
+    const m = c.querySelector('.c-items .more'); if (m) m.textContent = '+' + m.textContent.replace(/\D/g, '');
+    // on a narrow screen the hour takes the little room there is
+    if (innerWidth <= 860) $$('.c-items i:not(.more)', c).forEach(i => { i.title = i.textContent; i.textContent = i.textContent.replace(/^\d{1,2}:\d{2}\s/, ''); }); }); };
+const WH = { from: 7, to: 23, px: .8 };
+function weekHours() { const grid = $('#weekGrid'); if (!grid) return; let box = $('#weekHours');
+  const on = S.settings.weekView === 'hours'; grid.hidden = on;
+  $$('[data-wview]').forEach(b => { b.classList.toggle('on', (b.dataset.wview === 'hours') === on); b.setAttribute('aria-pressed', (b.dataset.wview === 'hours') === on); });
+  if (!on) { if (box) box.remove(); return; }
+  if (!box) { grid.insertAdjacentHTML('afterend', '<div class="wh-wrap" id="weekHours"></div>'); box = $('#weekHours'); }
+  const ks = $$('#weekGrid .d[data-k]').map(d => d.dataset.k), tk = key(today());
+  const all = ks.map(k => (S.tasks[k] || []).slice()), timed = all.map(l => l.filter(x => toMin(x.time) != null)), loose = all.map(l => l.filter(x => toMin(x.time) == null));
+  let from = WH.from, to = WH.to; timed.flat().forEach(x => { const a = toMin(x.time), b = a + (+x.est || 30); from = Math.min(from, Math.floor(a / 60)); to = Math.max(to, Math.ceil(b / 60)); });
+  to = Math.min(24, to); const H = 60 * WH.px, hours = [...Array(to - from).keys()].map(i => from + i);
+  const col = (k, l) => { const s = l.map(x => ({ x, a: toMin(x.time), b: toMin(x.time) + Math.max(+x.est || 30, 28) })).sort((p, q) => p.a - q.a), lanes = [];
+    s.forEach(it => { let i = lanes.findIndex(e => e <= it.a); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = it.b; it.lane = i; });
+    // items that overlap share the width
+    s.forEach(it => { it.n = Math.max(...s.filter(o => o.a < it.b && o.b > it.a).map(o => o.lane)) + 1; });
+    return `<div class="wh-col ${k === tk ? 'today' : ''}" data-act="ddOpen" data-k="${k}" style="height:${(to - from) * H}px">${s.map(it => `<div class="wh-it cat-b-${it.x.cat || 'me'} ${it.x.done ? 'done' : ''} ${it.x.kind === 'event' ? 'ev' : ''}" style="top:${(it.a - from * 60) * WH.px}px;height:${(it.b - it.a) * WH.px - 2}px;inset-inline-start:${it.lane / it.n * 100}%;width:${100 / it.n}%"><b>${it.x.time}</b> ${esc(it.x.t)}</div>`).join('')}</div>`; };
+  box.innerHTML = `<div class="wh" style="--days:${ks.length}">
+    <div class="wh-hd"></div>${ks.map(k => { const d = new Date(k + 'T12:00'); return `<div class="wh-hd ${k === tk ? 'today' : ''}"><b>${DAYS[d.getDay()]}</b><span>${d.getDate()}/${d.getMonth() + 1}</span></div>`; }).join('')}
+    <div class="wh-lbl">בלי שעה</div>${ks.map((k, i) => `<div class="wh-loose" data-act="ddOpen" data-k="${k}">${loose[i].map(x => `<i class="${x.done ? 'done' : ''}"><i class="dot cat-${x.cat || 'me'}"></i>${esc(x.t)}</i>`).join('')}</div>`).join('')}
+    <div class="wh-hrs">${hours.map(h => `<div style="height:${H}px">${pad(h)}:00</div>`).join('')}</div>${ks.map((k, i) => col(k, timed[i])).join('')}
+  </div>`;
+  const now = new Date(), nk = ks.indexOf(tk), m = now.getHours() * 60 + now.getMinutes();
+  if (nk >= 0 && m >= from * 60 && m < to * 60) $$('#weekHours .wh-col')[nk].insertAdjacentHTML('beforeend', `<span class="wh-now" style="top:${(m - from * 60) * WH.px}px"></span>`);
+  // on a phone the week is wider than the screen: start at today
+  const tc = $('#weekHours .wh-hd.today'); if (tc && box.scrollWidth > box.clientWidth) { const r = tc.getBoundingClientRect(), br = box.getBoundingClientRect(); box.scrollLeft += (r.left + r.width / 2) - (br.left + br.width / 2); } }
+const _weekCal = R.week;
+R.week = function () { _weekCal(); const b = $('#page .hdr .btns');
+  if (b && !$('#wView')) b.insertAdjacentHTML('afterbegin', '<span class="chips wview" id="wView"><button class="chip" data-wview="list">רשימה</button><button class="chip" data-wview="hours">לפי שעות</button></span>');
+  weekHours(); };
+document.addEventListener('click', e => { const el = e.target.closest('[data-wview]'); if (!el) return; e.stopPropagation();
+  S.settings.weekView = el.dataset.wview; save(); SND.pop(); weekHours(); }, true);
+
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
 applyLook(); setInterval(() => { applyLook(); if ($('#nowTask') && !midAction()) R.day(); }, 60 * 1000);

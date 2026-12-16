@@ -1014,3 +1014,56 @@ html.sqi-blank-f:not(.g-m) .sq-ico,html.sqi-blank-m.g-m .sq-ico{display:none}
 .tools-more { display: contents; }
 .tools-more[hidden] { display: none; }
 [data-act="toolsToggle"][aria-expanded="true"] { background: var(--line); }
+/* the library of common tasks */
+.lib { max-width: 560px; }
+.lib-sub { text-align: center; margin-bottom: 8px; }
+.lib-days, .lib-cats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-bottom: 8px; }
+.lib-list { display: flex; flex-direction: column; gap: 6px; min-height: 200px; }
+.lib-it { border: 1px solid var(--line); border-radius: 14px; }
+.lib-it.open { border-color: var(--c4); background: color-mix(in srgb, var(--c4) 8%, transparent); }
+.lib-it.got .lib-name { opacity: .55; }
+.lib-name { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 11px 14px; cursor: pointer; font-size: 17px; }
+.lib-name:focus-visible { outline: 2px solid var(--c4); border-radius: 14px; }
+.lib-when { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; align-items: center; }
+.lib-at { display: inline-flex; gap: 6px; align-items: center; }
+.lib-at .line { width: 110px; }
+.lib-btn { flex: none; white-space: nowrap; }
+.lib-cats { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; scrollbar-width: thin; }
+.lib-cats .chip { flex: none; }
+.pl-later { margin-top: 18px; }
+.pl-later h3 { margin: 0 0 6px; }
+.pl-lt .pl-t { font-size: 20px; }
+/* the month on the phone shows the tasks too */
+@media (max-width:860px){
+  .month{gap:5px} .month .w{font-size:20px}
+  .month .c{font-size:24px;min-height:76px;padding:5px 3px;border-radius:12px}
+  .c-items{display:flex;font-size:9.5px;gap:1px;margin-top:3px}
+  .c-items i{padding:0 3px;border-radius:4px}
+}
+/* the week by hours */
+.wview{display:inline-flex;gap:4px;margin-inline-end:8px}
+.wh-wrap{overflow-x:auto;background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:10px}
+.wh{display:grid;grid-template-columns:46px repeat(var(--days),minmax(96px,1fr));min-width:720px;font-size:13px}
+.wh-hd{text-align:center;padding:4px 0 8px;display:flex;flex-direction:column;line-height:1.2}
+.wh-hd b{font-family:var(--head);font-size:22px;font-weight:400} .wh-hd span{color:var(--soft);font-size:12px}
+.wh-hd.today b{color:var(--c5)}
+.wh-lbl{font-size:11px;color:var(--soft);padding-top:4px}
+.wh-loose{border-top:1px solid var(--line);border-inline-start:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:2px;min-height:30px;cursor:pointer}
+.wh-loose > i{font-style:normal;font-size:12px;display:flex;gap:4px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wh-loose > i.done{text-decoration:line-through;opacity:.55}
+.wh-hrs{border-top:1px solid var(--line)}
+.wh-hrs div{font-size:11px;color:var(--soft);text-align:center;transform:translateY(-7px)}
+.wh-col{position:relative;border-top:1px solid var(--line);border-inline-start:1px solid var(--line);cursor:pointer;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,var(--line) 47px,var(--line) 48px)}
+.wh-col.today{background-color:color-mix(in srgb,var(--c5) 6%,transparent)}
+.wh-it{position:absolute;box-sizing:border-box;padding:2px 5px;border-radius:8px;overflow:hidden;font-size:12px;line-height:1.25;color:var(--ink);border:1px solid #fff8;
+  background:color-mix(in srgb,var(--c4) 35%,var(--card))}
+.wh-it b{font-size:11px;opacity:.75}
+.wh-it.cat-b-sell{background:color-mix(in srgb,var(--c5) 35%,var(--card))} .wh-it.cat-b-others{background:color-mix(in srgb,var(--c2) 40%,var(--card))}
+.wh-it.cat-b-free{background:color-mix(in srgb,#bdb6aa 45%,var(--card))}
+.wh-it.ev{box-shadow:inset 3px 0 0 var(--c3)} .wh-it.done{opacity:.5;text-decoration:line-through}
+.wh-now{position:absolute;inset-inline:0;height:2px;background:var(--c5);pointer-events:none}
+.wh-now::before{content:"";position:absolute;inset-inline-start:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--c5)}
+.month{grid-template-columns:repeat(7,minmax(0,1fr))} .month .c{min-width:0} .c-items i{max-width:100%;box-sizing:border-box}
+.week[hidden]{display:none}
+.wh-col{background:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px)) 0 0/100% 48px repeat-y} .wh-col.today{background-color:color-mix(in srgb,var(--c5) 6%,transparent)}
