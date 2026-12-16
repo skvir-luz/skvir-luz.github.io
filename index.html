@@ -393,19 +393,17 @@
 </template>
 
 <template id="t-treats">
-  <div class="hdr"><div><h1 class="split">פינוקים</h1><div class="date">על כל משימה {שאת מסיימת|שאתה מסיים} — נקודות. כל 50 נקודות — פינוק אמיתי.</div></div></div>
+  <div class="hdr"><div><h1 class="split">פינוקים</h1><div class="date">כל משימה = בלוט 🌰. בבלוטים {קונה|קונה} פינוקים {שבחרת|שבחרת} לעצמך.</div></div></div>
   <div class="bento">
-    <div class="card accent span2"><div class="label">הנקודות שלי</div><div class="bignum" id="points">0</div><div class="track light"><i id="ptsBar"></i></div><div class="note" id="ptsNext"></div></div>
-    <div class="card span4 cast-card drawer">
-      <button class="gift-btn" id="giftBtn" data-act="openGift" aria-label="פתיחת המתנה"><img src="img/cast/gift-calm.png" alt="" id="giftImg"></button>
-      <div><h3>מגירת הפתעה</h3><div class="note" id="giftNote"></div><div class="prize hand" id="prize" aria-live="polite"></div>
-        <ul class="note prize-log" id="prizeLog"></ul></div>
-    </div>
+    <div class="card accent span2 tr-wallet"><div class="label">הבלוטים שלי</div><div class="bignum" id="trAcorns">0</div><div class="tr-goal" id="trGoal"></div></div>
+    <div class="card span4"><h3>קניתי לאחרונה</h3><ul class="tr-log" id="trLog"></ul></div>
+    <div class="card span2 tr-card"><h3>פינוקים קטנים</h3><div class="note">כמה דקות: קפה, שיר, הליכה קצרה</div><ul class="tasks tr-list" data-treats="day"></ul>
+      <div class="add tr-add"><input class="line" data-tin="day" placeholder="קפה טוב…" aria-label="פינוקים קטנים: פינוק חדש"><label class="tr-p" title="כמה בלוטים זה עולה">🌰<input class="line" type="number" min="1" max="999" data-tp="day" value="10" aria-label="מחיר בבלוטים"></label><button class="btn small" data-act="trAdd" data-k="day">הוספה</button></div></div>
+    <div class="card span2 tr-card"><h3>פינוקים בינוניים</h3><div class="note">שעה או שתיים: ספר, ביקור, משהו טעים</div><ul class="tasks tr-list" data-treats="week"></ul>
+      <div class="add tr-add"><input class="line" data-tin="week" placeholder="…" aria-label="פינוקים בינוניים: פינוק חדש"><label class="tr-p" title="כמה בלוטים זה עולה">🌰<input class="line" type="number" min="1" max="999" data-tp="week" value="25" aria-label="מחיר בבלוטים"></label><button class="btn small" data-act="trAdd" data-k="week">הוספה</button></div></div>
+    <div class="card span2 tr-card"><h3>פינוקים גדולים</h3><div class="note">פעם בתקופה: יציאה, קנייה מיוחדת</div><ul class="tasks tr-list" data-treats="month"></ul>
+      <div class="add tr-add"><input class="line" data-tin="month" placeholder="…" aria-label="פינוקים גדולים: פינוק חדש"><label class="tr-p" title="כמה בלוטים זה עולה">🌰<input class="line" type="number" min="1" max="999" data-tp="month" value="60" aria-label="מחיר בבלוטים"></label><button class="btn small" data-act="trAdd" data-k="month">הוספה</button></div></div>
     <div class="card span6 dm-card"><div class="dm-h"><div><h3>תפריט דופמין 🍽️</h3><div class="note">דברים קטנים שנותנים אנרגיה. מכאן {סקווירי בוחרת|סקוויר בוחר} את ההפסקות בלו"ז.</div></div><button class="btn soft" data-act="dmSuggest"><i class="sq-ico" aria-hidden="true"></i> מה מתאים לי עכשיו?</button></div><div class="dm-grid" id="dmBox"></div></div>
-    <div class="span6 note treats-tip">💡 כאן {כותבת|כותב} פינוקים שמגיעים לך. מהרשימות האלה מגירת ההפתעה מגרילה, ומהן {בוחרת|בוחר} פינוק בתכנון הבוקר.</div>
-    <div class="card span2"><h3>פינוקים קטנים</h3><div class="note">כמה דקות — קפה, שיר, הליכה קצרה</div><ul class="tasks" data-treats="day"></ul><div class="add"><input class="line" data-tin="day" placeholder="קפה טוב…" aria-label="פינוק קטן"><button class="btn small" data-act="addTreat" data-k="day">הוספה</button></div></div>
-    <div class="card span2"><h3>פינוקים בינוניים</h3><div class="note">שעה או שתיים — ספר, ביקור, משהו טעים</div><ul class="tasks" data-treats="week"></ul><div class="add"><input class="line" data-tin="week" placeholder="…" aria-label="פינוק בינוני"><button class="btn small" data-act="addTreat" data-k="week">הוספה</button></div></div>
-    <div class="card span2"><h3>פינוקים גדולים</h3><div class="note">פעם בתקופה — יציאה, קנייה מיוחדת</div><ul class="tasks" data-treats="month"></ul><div class="add"><input class="line" data-tin="month" placeholder="…" aria-label="פינוק גדול"><button class="btn small" data-act="addTreat" data-k="month">הוספה</button></div></div>
   </div>
 </template>
 
@@ -548,10 +546,10 @@
       <li><b>בוקר:</b> שגרת בוקר קבועה שמתמלאת לבד כל יום.</li>
       <li><b>חלומות:</b> מטרות גדולות, מפורקות לצעדים קטנים.</li>
       <li><b>סקירה:</b> יומן הצלחות, והשוואה בין כמה זמן {חשבת|חשבת} שמשימה תיקח לכמה שהיא לקחה באמת.</li>
-      <li><b>פינוקים:</b> רשימת פרסים שקובעים לעצמך: ליום, לשבוע ולחודש.</li>
+      <li><b>פינוקים:</b> פינוקים שקובעים לעצמך, וקונים אותם בבלוטים.</li>
     </ul>
     <h3>בלוטים והבית של {סקווירי|סקוויר} 🌰</h3>
-    <p>על כל משימה שמסיימים מקבלים בלוט, ועל משימה בזמן מקבלים שניים. בבלוטים קונים {לסקווירי|לסקוויר} בגדים, רהיטים וחדרים חדשים. בוחרים יעד בחנות, והמונה למעלה מראה כמה נשאר.</p>
+    <p>על כל משימה שמסיימים מקבלים בלוט, ועל משימה בזמן מקבלים שניים. בבלוטים קונים פינוקים שכותבים לעצמך, או {לסקווירי|לסקוויר} בגדים, רהיטים וחדרים חדשים. בוחרים יעד, והמונה למעלה מראה כמה נשאר.</p>
     <h3>שמירה וסנכרון</h3>
     <p>אפשר להשתמש בלי חשבון, ואז הכל נשמר רק במכשיר הזה. עם חשבון Google או מייל, הלו"ז נשמר בגיבוי ומסונכרן בין המחשב לטלפון.</p>
     <h3>טיפ אחרון</h3>

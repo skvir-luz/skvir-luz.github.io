@@ -1258,7 +1258,7 @@ const TOUR = [
   { sel: '#timer', card: true, t: 'טיימר ורעש רקע', p: '{בחרי|בחר} כמה דקות {ולחצי|ולחץ} "התחלה". מתחת יש רעש רקע לריכוז: לבן, ורוד, חום, גשם או ים.', f: 'focused', m: 'thumb' },
   { sel: '#page [data-act=helpToggle]', t: 'כשקשה', p: '"הלכתי לאיבוד", "יום חלש", "רגע להירגע", "2 דקות תנועה" — לחיצה אחת, ואני {עוזרת|עוזר}.', f: 'empathetic', m: 'heart' },
   { sel: '.quick', top: true, t: 'מיקוד, צלילים ועזרה', p: 'מצב מיקוד (F) משאיר רק את המשימה ואת הטיימר. הכפתור "?" פותח את קיצורי המקלדת, ומשם אפשר להתחיל את הסיור הזה שוב.', f: 'curious', m: 'think' },
-  { sel: '#dock a[href="#treats"]', t: 'נקודות ופינוקים', p: 'על כל משימה {את מקבלת|אתה מקבל} נקודות. כל 50 נקודות נפתחת מגירת ההפתעה עם פינוק. כדאי לכתוב שם פינוקים {שאת אוהבת|שאתה אוהב}.', f: 'eureka', m: 'cheer' },
+  { sel: '#dock a[href="#treats"]', t: 'בלוטים ופינוקים', p: 'על כל משימה {את מקבלת|אתה מקבל} בלוט. בבלוטים {קונה|קונה} פינוקים {שכתבת|שכתבת} לעצמך, או דברים לבית שלי.', f: 'eureka', m: 'cheer' },
   { sel: '#dock a[href="#day"]', t: '{מתחילה|מתחיל}?', p: 'הצעד הראשון: להוסיף כמה משימות במסך "היום", או לעשות תכנון בוקר של 5 דקות.', f: 'proud', m: 'jump', last: true }
 ];
 let tourI = -1;
@@ -1744,7 +1744,7 @@ const house = () => { const H = S.house = S.house || {};
   if (!HROOMS[H.room] || (H.room !== 'living' && !H.own.includes('room-' + H.room))) H.room = 'living'; return H; };
 const roomOpen = r => r === 'living' || house().own.includes('room-' + r);
 const gdir = () => isM() ? 'm' : 'f';
-const shopImg = it => it.k === 'wear' ? `img/house/shop/${it.id}.png` : it.k === 'deco' ? `img/house/shop/${it.id}.png` : `img/house/rooms/${it.room}.jpg`;
+const shopImg = it => it.img || (it.k === 'wear' ? `img/house/shop/${it.id}.png` : it.k === 'deco' ? `img/house/shop/${it.id}.png` : `img/house/rooms/${it.room}.jpg`);
 const pc = (v, of) => (v / of * 100).toFixed(2) + '%';
 let shopTab = 'wear';
 function sqDressed(room) { const H = house(), [x, y, , h] = HROOMS[room].sq, k = h / 484;
@@ -1988,7 +1988,7 @@ const INTRO = [
   { p: 'heart', t: 'חלומות 🌱', x: 'מה שחשוב לך באמת. כל חלום מתחלק לצעדים קטנים וגדל כמו צמח. יש גם "איזו אני אהיה", משל הבמבוק ומעגל ההשפעה.' },
   { p: 'stand-focused', t: 'תכנון בוקר 🌅', x: '5 דקות בבוקר: כמה אנרגיה יש לך, 3 הדברים של היום, איזה פינוק מחכה בסוף ולמה זה חשוב לך. אפשר גם להקליט בקול, ולשלוח את התכנית לחברה.' },
   { p: 'think', t: 'סקירה וזיכרון 📝', x: 'בסקירה השבועית: יומן ההצלחות, שאלות לסוף השבוע, והשוואה בין כמה זמן חשבת שייקח לכמה שלקח. בזיכרון: איפה דברים נמצאים, ותזכורות עם תמונה או לפי אירוע, כדי שהראש לא יצטרך לזכור הכל.' },
-  { p: 'cheer', t: 'פינוקים, בלוטים והבית שלי 🏡', x: 'על כל משימה {שגמרת את מקבלת|שגמרת אתה מקבל} נקודות ובלוטים. כל 50 נקודות נפתחת מגירת ההפתעה עם פינוק {שבחרת|שבחרת}. בבלוטים {את קונה|אתה קונה} לי בגדים, רהיטים וחדרים חדשים בבית.' },
+  { p: 'cheer', t: 'פינוקים, בלוטים והבית שלי 🏡', x: 'על כל משימה {שגמרת את מקבלת|שגמרת אתה מקבל} בלוט, ועל משימה בזמן שניים. בבלוטים {את קונה|אתה קונה} פינוקים {שכתבת|שכתבת} לעצמך, או לי בגדים, רהיטים וחדרים חדשים בבית.' },
   { p: 'stand-empathetic', t: 'אני {לומדת|לומד} {אותך|אותך} 💡', x: 'עם הזמן אני {רואה|רואה} כמה זמן משימות לוקחות באמת, באילו שעות הכי טוב לך ומה נדחה שוב ושוב, ו{מציעה|מציע} הצעות. {את מחליטה|אתה מחליט} אם לקבל. הכל אפשר לראות ולשנות בהגדרות.' },
   { p: 'stand-proud', t: 'ההגדרות ⚙️', x: 'שם ומשמרות, מראה, צלילים והתראות, מוזיקה ומשפטי השראה, אילו מסכים יופיעו בתחתית, גיבוי, חשבון לסנכרון בין המחשב לטלפון, ושיתוף עם חברה בוואטסאפ או במייל.' },
   { p: 'jump', t: '{מוכנה|מוכן}? 🎉', x: 'בפעם הראשונה {שתיכנסי|שתיכנס} לכל מסך, אסביר עליו בקצרה. אפשר גם לעשות עכשיו סיור מודרך על המסך עצמו. הצעד הראשון: להוסיף כמה משימות ב"היום", או לעשות תכנון בוקר.', last: true }
@@ -2013,7 +2013,7 @@ const TIPS = {
   dreams: ['heart', 'כאן גרים החלומות', '{כתבי|כתוב} חלום {וחלקי|וחלק} אותו לצעדים קטנים. כל צעד מגדל את הצמח שלו 🌱'],
   morning: ['stand-focused', 'תכנון בוקר, 5 דקות', '{סמני|סמן} כמה אנרגיה יש, {בחרי|בחר} 3 דברים להיום ופינוק לסוף, ו{לחצי|לחץ} "יאללה".'],
   review: ['think', 'הסקירה השבועית', 'פעם בשבוע: מה הצליח, מה למדת, ואיך ההערכות שלך מול מה שקרה באמת.'],
-  treats: ['cheer', 'הפינוקים שלך', '{כתבי|כתוב} פינוקים {שאת אוהבת|שאתה אוהב}. כל 50 נקודות נפתחת מגירת ההפתעה ואחד מהם מחכה לך.'],
+  treats: ['cheer', 'הפינוקים שלך', '{כתבי|כתוב} פינוקים {שאת אוהבת|שאתה אוהב} וכמה בלוטים כל אחד עולה. כשיש מספיק, {לחצי|לחץ} על המחיר וזה שלך! ☆ הופך פינוק ליעד.'],
   house: ['wave', 'ברוכים הבאים לבית שלי!', 'בבלוטים {שאספת|שאספת} אפשר לקנות לי בגדים, רהיטים וחדרים חדשים. מה שקנית אפשר ללבוש ולהחליף מתי שרוצים.'],
   memory: ['think', 'הזיכרון שלך', '{רשמי|רשום} איפה דברים נמצאים, {והוסיפי|והוסף} תזכורות עם תמונה או לפי אירוע ("כשאני {יוצאת|יוצא} מהבית…").'],
   settings: ['stand-proud', 'ההגדרות', 'כאן {משנה|משנה} שם, משמרות, מראה וצלילים, {מתחברת|מתחבר} לחשבון, ו{רואה|רואה} מה למדתי {עלייך|עליך}. ההסבר על האתר נמצא כאן תמיד.']
@@ -2102,7 +2102,7 @@ addEventListener('load', () => { const g = isM() ? 'm' : 'f', t = new Image(); t
 const hud = document.createElement('button'); hud.className = 'acorn-hud'; hud.id = 'acornHud'; hud.type = 'button';
 hud.addEventListener('click', () => { location.hash = '#house'; });
 ($('.quick') || document.body).appendChild(hud);
-const goalIt = () => { const g = S.goal && shopIt(S.goal); return g && !house().own.includes(g.id) ? g : null; };
+let goalIt = () => { const g = S.goal && shopIt(S.goal); return g && !house().own.includes(g.id) ? g : null; };
 let hudKey = '';
 function hudDraw(force) { const n = S.acorns || 0, g = goalIt(), k = n + '|' + (g ? g.id : '') + '|' + isM();
   if (!force && k === hudKey) return; hudKey = k;
@@ -2332,6 +2332,58 @@ R.week = function () { _weekCal(); const b = $('#page .hdr .btns');
   weekHours(); };
 document.addEventListener('click', e => { const el = e.target.closest('[data-wview]'); if (!el) return; e.stopPropagation();
   S.settings.weekView = el.dataset.wview; save(); SND.pop(); weekHours(); }, true);
+
+/* =====================================================================
+   22. one coin: acorns. treats you wrote for yourself are bought with them
+   ===================================================================== */
+const TRP = { day: 10, week: 25, month: 60 }, TRK = ['day', 'week', 'month'];
+// the old points still add up quietly, but no longer open a "you earned a treat" every 50
+addPoints = function (n) { S.points = (S.points || 0) + n; save(); return false; };
+function trFix() { let ch = false; S.treats = S.treats || {}; TRK.forEach(k => { S.treats[k] = S.treats[k] || [];
+  S.treats[k].forEach(t => { if (!t.id) { t.id = uid(); ch = true; } if (!t.p) { t.p = TRP[k]; ch = true; } }); }); if (ch) save(); }
+const trFind = id => { for (const k of TRK) { const t = (S.treats[k] || []).find(x => x.id === id); if (t) return [t, k]; } return []; };
+// a treat can be the goal on the counter at the top
+const _goalShop = goalIt;
+goalIt = () => { if (S.goal && S.goal.startsWith('tr:')) { const [t] = trFind(S.goal.slice(3)); return t ? { id: S.goal, n: t.t, p: +t.p, img: 'img/cast/gift-calm.png', treat: 1 } : null; } return _goalShop(); };
+document.addEventListener('click', e => { if (!e.target.closest('#acornHud') || !(S.goal || '').startsWith('tr:')) return; e.stopPropagation(); location.hash = '#treats'; }, true);
+R.treats = function () { trFix(); const n = S.acorns || 0, g = goalIt();
+  countUp($('#trAcorns'), n);
+  $('#trGoal').innerHTML = g ? `<div class="note">היעד: <b>${esc(g.n)}</b> · ${g.p > n ? 'עוד ' + (g.p - n) + ' 🌰' : 'יש מספיק! 🎉'}</div><div class="track light"><i style="width:${Math.min(100, Math.round(n / g.p * 100))}%"></i></div>`
+    : `<div class="note">{בחרי|בחר} פינוק כיעד עם ☆, והמונה למעלה יראה כמה נשאר.</div>`;
+  $$('[data-treats]').forEach(u => { const k = u.dataset.treats;
+    u.innerHTML = S.treats[k].map(t => { const can = n >= t.p, goal = S.goal === 'tr:' + t.id;
+      return `<li data-tid="${t.id}" class="${goal ? 'tr-goal-li' : ''}"><span class="txt">🎁 ${esc(t.t)}</span>
+        <button class="btn small ${can ? 'fill' : 'soft'} tr-buy" data-act="trBuy" aria-label="לקנות ${esc(t.t)} ב־${t.p} בלוטים" title="${can ? 'לקנות!' : 'עוד ' + (t.p - n) + ' בלוטים'}">🌰 ${t.p}</button>
+        <button class="btn small ghost" data-act="trGoal" aria-pressed="${goal}" title="${goal ? 'היעד שלי' : 'לבחור כיעד'}" aria-label="${goal ? 'לבטל יעד' : 'לבחור כיעד'}">${goal ? '⭐' : '☆'}</button>
+        <button class="btn small ghost" data-act="trPrice" title="שינוי מחיר" aria-label="שינוי המחיר של ${esc(t.t)}">✎</button>
+        <button class="btn small ghost" data-act="trDel" aria-label="מחיקת ${esc(t.t)}">✕</button></li>`; }).join('')
+      || `<li class="note">עוד אין כאן פינוקים. {כתבי|כתוב} אחד למטה</li>`; });
+  const B = (S.bought || []).slice(-6).reverse();
+  $('#trLog').innerHTML = B.map(b => `<li>🎁 ${esc(b.t)} <span class="note">· ${b.p} 🌰 · ${fG.format(new Date(b.d + 'T12:00'))}</span></li>`).join('') || `<li class="note">כאן יופיעו הפינוקים {שקנית|שקנית}. מגיע לך!</li>`;
+  renderDM(); };
+function trAdd(k) { const i = $(`[data-tin="${k}"]`), v = i.value.trim(); if (!v) { i.focus(); return; }
+  const p = Math.max(1, Math.min(999, Math.round(+$(`[data-tp="${k}"]`).value || TRP[k])));
+  S.treats[k].push({ id: uid(), t: v, p }); save(); i.value = ''; R.treats(); SND.pop(); i.focus(); }
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.dataset) return; const k = e.target.dataset.tin || e.target.dataset.tp; if (k && $('#trAcorns')) { e.preventDefault(); e.stopPropagation(); trAdd(k); } }, true);
+document.addEventListener('click', e => { const el = e.target.closest('[data-act^="tr"]'); if (!el || !$('#trAcorns')) return; const a = el.dataset.act;
+  if (!['trAdd', 'trBuy', 'trGoal', 'trPrice', 'trDel'].includes(a)) return; e.stopPropagation();
+  if (a === 'trAdd') return trAdd(el.dataset.k);
+  const id = el.closest('[data-tid]').dataset.tid, [t, k] = trFind(id); if (!t) return;
+  if (a === 'trBuy') { const n = S.acorns || 0;
+    if (n < t.p) { buddy('curious', `עוד ${t.p - n} בלוטים ל"${t.t}". כל משימה מקרבת 🌰`, 'think', true); return; }
+    S.acorns = n - t.p; S.bought = (S.bought || []).concat({ t: t.t, p: t.p, d: key(today()) }).slice(-50);
+    if (S.goal === 'tr:' + id) S.goal = ''; save(); SND.ding(); hudDraw(true); R.treats();
+    const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 40);
+    setTimeout(() => celebrate('gift', G('"' + t.t + '" — {קנית|קנית} את זה בעבודה קשה. {תיהני|תיהנה}! 🎁')), 300); }
+  else if (a === 'trGoal') { S.goal = S.goal === 'tr:' + id ? '' : 'tr:' + id; save(); SND.pop(); hudDraw(true); R.treats();
+    if (S.goal) buddy('proud', `יופי! עכשיו כל משימה מקרבת ל"${t.t}" 🌰`, 'thumb', true); }
+  else if (a === 'trPrice') { const li = el.closest('li'), b = li.querySelector('.tr-buy');
+    b.outerHTML = `<label class="tr-p tr-edit">🌰<input class="line" type="number" min="1" max="999" value="${t.p}" aria-label="מחיר חדש בבלוטים"></label>`;
+    const inp = li.querySelector('.tr-edit input'); inp.focus(); inp.select();
+    const done = () => { const v = Math.round(+inp.value); if (v >= 1) { t.p = Math.min(999, v); save(); } R.treats(); };
+    inp.addEventListener('change', done); inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); inp.blur(); } }); }
+  else if (a === 'trDel') { S.treats[k] = S.treats[k].filter(x => x.id !== id); if (S.goal === 'tr:' + id) S.goal = ''; save(); SND.swish(); hudDraw(true); R.treats(); } }, true);
+CEL.gift = ['פינוק!', 'מגיע לך 🎁'];
 
 // every minute: refresh the time left on the "now" screen, but never while typing or while a window is open
 const midAction = () => !!$('dialog[open], #page details[open], .tour.show, .focus.show') || !!(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));

@@ -1067,3 +1067,11 @@ html.sqi-blank-f:not(.g-m) .sq-ico,html.sqi-blank-m.g-m .sq-ico{display:none}
 .month{grid-template-columns:repeat(7,minmax(0,1fr))} .month .c{min-width:0} .c-items i{max-width:100%;box-sizing:border-box}
 .week[hidden]{display:none}
 .wh-col{background:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px)) 0 0/100% 48px repeat-y} .wh-col.today{background-color:color-mix(in srgb,var(--c5) 6%,transparent)}
+/* treats bought with acorns */
+.tr-wallet .bignum::before{content:"🌰 ";font-size:.6em}
+.tr-goal{margin-top:8px} .tr-goal .track{margin-top:6px}
+.tr-log{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:4px;font-size:16px}
+.tr-list li{flex-wrap:wrap;gap:4px} .tr-list li .txt{flex:1 1 120px}
+.tr-buy{min-width:62px} .tr-goal-li{background:color-mix(in srgb,var(--c4) 12%,transparent);border-radius:12px}
+.tr-add{display:flex;gap:6px;align-items:center;flex-wrap:wrap} .tr-add > .line{flex:1 1 120px;min-width:0}
+.tr-p{display:inline-flex;align-items:center;gap:3px;font-size:15px} .tr-p .line{width:62px}
